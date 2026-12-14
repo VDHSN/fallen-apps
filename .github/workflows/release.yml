@@ -66,8 +66,6 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           RUN_NUMBER: ${{ github.run_number }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
-          # Keeps versionCodes above the ones saff and iris shipped from their old repos.
-          VERSION_CODE_OFFSET: ${{ vars.VERSION_CODE_OFFSET || '10000' }}
         run: |
           for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             [ -n "${!v}" ] || { echo "::error::Missing secret $v in the release-$APP environment, see RELEASING.md"; exit 1; }
@@ -75,7 +73,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           [ "$RUN_ATTEMPT" -lt 10 ] || { echo "::error::run_attempt $RUN_ATTEMPT is too high, the versionCode scheme (run_number*10+attempt) cannot represent attempts above 9; push a new commit instead of re-running"; exit 1; }
-          export VERSION_CODE=$((VERSION_CODE_OFFSET + RUN_NUMBER * 10 + RUN_ATTEMPT))
+          export VERSION_CODE=$((RUN_NUMBER * 10 + RUN_ATTEMPT))
           export VERSION_NAME=$VERSION
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           mise run build:release "$APP"

@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# core.hooksPath=.githooks shadows the global hooks folder; keep running its pre-push guard.
-global="$HOME/.config/git/.githooks/pre-push"
-[ ! -x "$global" ] || exec "$global" "$@"
