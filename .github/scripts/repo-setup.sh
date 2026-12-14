@@ -26,6 +26,11 @@ api -X PATCH "repos/$repo" --input - <<'JSON'
 }
 JSON
 
+echo "GitHub Pages (legacy build from trunk /docs)"
+pages='{"build_type":"legacy","source":{"branch":"trunk","path":"/docs"}}'
+if gh api "repos/$repo/pages" --silent 2>/dev/null; then api -X PUT "repos/$repo/pages" --input - <<<"$pages"
+else api -X POST "repos/$repo/pages" --input - <<<"$pages"; fi
+
 echo "immutable releases, private vulnerability reporting, external contributor approval"
 api -X PUT "repos/$repo/immutable-releases"
 api -X PUT "repos/$repo/private-vulnerability-reporting"

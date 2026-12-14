@@ -33,7 +33,7 @@ The assistant requires Android 16 (API 36) or later and a device with a supporte
 
 ## Privacy
 
-Saffron declares no internet permission and has no ads, tracking or analytics. Settings and launcher data stay on your device. Web searches open in your browser, and voice input uses the device's speech recognizer; those services handle data under their own policies. See the [privacy policy](https://adamveld12.github.io/saff/privacy).
+Saffron declares no internet permission and has no ads, tracking or analytics. Settings and launcher data stay on your device. Web searches open in your browser, and voice input uses the device's speech recognizer; those services handle data under their own policies. See the [privacy policy](https://vdhsn.github.io/fallen-apps/saff/privacy).
 
 ## Install
 

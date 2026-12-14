@@ -7,6 +7,8 @@ Android apps built in one Gradle build.
 | [Saffron](apps/saff/README.md) (`saff`) | A minimal, fast Android launcher | `com.vdhsn.saff.launcher` |
 | [Iris](apps/iris/README.md) (`iris`) | A plain video camera with the look of Super 8 and 16mm film | `com.vdhsn.iris` |
 
+The public sites and privacy policies are at <https://vdhsn.github.io/fallen-apps/>, served by GitHub Pages from `docs/` on trunk (`docs/<app>/`).
+
 ## Development
 
 ```sh

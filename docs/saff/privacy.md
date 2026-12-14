@@ -37,4 +37,4 @@ If this policy changes, the updated version will be posted here with a new effec
 
 ## Contact
 
-Open an issue at [github.com/adamveld12/saff/issues](https://github.com/adamveld12/saff/issues).
+Open an issue at [github.com/VDHSN/fallen-apps/issues](https://github.com/VDHSN/fallen-apps/issues).

@@ -1,6 +1,0 @@
-title: Saffron Launcher
-description: A minimal, private Android launcher.
-theme: jekyll-theme-minimal
-exclude:
-  - search-prd.md
-  - play-store-listing.md

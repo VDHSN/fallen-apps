@@ -33,7 +33,7 @@ Every successful trunk release is published on GitHub, initially as a prerelease
 </p>
 <p id="release-status">Visit GitHub for the latest release.</p>
 
-<script src="{{ '/latest-release.js' | relative_url }}" defer></script>
+<script src="{{ '/saff/latest-release.js' | relative_url }}" defer></script>
 
 ## How Tos
 
@@ -41,4 +41,4 @@ New to Saffron? Read the [How Tos](how-tos/), starting with [setting Saffron as 
 
 ## Open source
 
-Explore the [source code](https://github.com/adamveld12/saff) or [report an issue](https://github.com/adamveld12/saff/issues).
+Read the [Google Play listing](listing), explore the [source code](https://github.com/VDHSN/fallen-apps/tree/trunk/apps/saff) or [report an issue](https://github.com/VDHSN/fallen-apps/issues). More apps are on the [Fallen Apps home page](../).
