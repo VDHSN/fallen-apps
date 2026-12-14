@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# Rejects commit subjects that are not Conventional Commits, e.g. "feat(saff): add search".
+# Rejects commit subjects that are not Conventional Commits, e.g. "feat(saff): add search",
+# and AI attribution trailers. CI runs this on every PR commit too.
+if grep -qiE '^co-authored-by:.*(claude|anthropic)|generated with \[?claude' "$1"; then
+  echo "commit-msg: remove the Claude attribution line from the message" >&2
+  exit 1
+fi
 subject=$(head -n1 "$1")
 pattern='^(feat|fix|build|chore|ci|docs|perf|refactor|revert|style|test)(\([a-z0-9._-]+\))?!?: .+'
 if [[ "$subject" =~ $pattern || "$subject" =~ ^(Merge|Revert|fixup!|squash!|amend!) ]]; then exit 0; fi
