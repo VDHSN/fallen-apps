@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Configures the GitHub repo idempotently with gh; safe to re-run.
 # Needs `gh auth login` as an admin of the org. Push trunk first, the default branch and ruleset need it.
-# REQUIRE_CI_OK=1 also makes the ci-ok check required on trunk (only after CI has run once).
+# The ci-ok check is required on trunk; REQUIRE_CI_OK=0 drops it (e.g. a fresh repo before CI has run).
 set -euo pipefail
 repo="${REPO:-VDHSN/fallen-apps}"
 apps=(saff iris)
@@ -38,7 +38,7 @@ api -X PUT "repos/$repo/actions/permissions/fork-pr-contributor-approval" -f app
 
 echo "trunk ruleset"
 status_check=""
-[ "${REQUIRE_CI_OK:-0}" != 1 ] || status_check=',{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"required_status_checks":[{"context":"ci-ok"}]}}'
+[ "${REQUIRE_CI_OK:-1}" != 1 ] || status_check=',{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":false,"required_status_checks":[{"context":"ci-ok"}]}}'
 ruleset=$(cat <<JSON
 {
   "name": "trunk",
