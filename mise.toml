@@ -45,7 +45,7 @@ usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
 run = "./gradlew :apps:{{ usage.app }}:app:bundleRelease"
 
 [tasks."repo:setup"]
-description = "Configure the GitHub repo (settings, trunk ruleset, release environments) with gh; idempotent. REQUIRE_CI_OK=1 requires the ci-ok check"
+description = "Configure the GitHub repo (settings, trunk ruleset, release environments) with gh; idempotent. REQUIRE_CI_OK=0 drops the required ci-ok check"
 run = ".github/scripts/repo-setup.sh"
 
 [tasks."lint:ci"]
