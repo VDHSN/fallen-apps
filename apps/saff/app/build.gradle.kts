@@ -37,6 +37,7 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.mlkit.genai.agent)
     implementation(libs.mlkit.genai.prompt)
+    implementation(libs.mlkit.genai.decision)
     implementation(libs.appfunctions)
     ksp(libs.appfunctions.compiler)
 }
