@@ -17,35 +17,23 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       apps: ${{ steps.apps.outputs.apps }}
     steps:
       - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v4
-        id: filter
         with:
-          filters: |
-            saff:
-              - 'apps/saff/**'
-            iris:
-              - 'apps/iris/**'
-            shared:
-              - 'gradle/**'
-              - 'build-logic/**'
-              - 'mise.toml'
-              - 'settings.gradle.kts'
-              - 'build.gradle.kts'
-              - 'gradle.properties'
-              - '.github/**'
+          fetch-depth: 0
+      # Plain git diff: dorny/paths-filter rejects the repo's SHA-256 commit IDs.
       - id: apps
         env:
-          SAFF: ${{ steps.filter.outputs.saff }}
-          IRIS: ${{ steps.filter.outputs.iris }}
-          SHARED: ${{ steps.filter.outputs.shared }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          apps=$(jq -nc --arg saff "$SAFF" --arg iris "$IRIS" --arg shared "$SHARED" \
-            '[["saff", $saff], ["iris", $iris]][] | select(.[1] == "true" or $shared == "true") | .[0]' | jq -sc .)
+          # A push that creates the branch has an all-zero base: build every app.
+          if [[ "$BASE" =~ ^0+$ ]]; then files=".github/"; else files=$(git diff --name-only "$BASE...HEAD"); fi
+          shared='^(gradle/|build-logic/|\.github/|mise\.toml$|settings\.gradle\.kts$|build\.gradle\.kts$|gradle\.properties$)'
+          apps=$(for app in saff iris; do
+            grep -qE "^apps/$app/|$shared" <<<"$files" && echo "$app"
+          done | jq -Rnc '[inputs]')
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
 
   build:
