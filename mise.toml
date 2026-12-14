@@ -1,0 +1,111 @@
+[tools]
+java = "temurin-21"
+actionlint = "1.7.7"
+terraform = "1.9"
+
+[env]
+ANDROID_HOME = "{{ get_env(name='ANDROID_HOME', default=env.HOME ~ '/.android-sdk') }}"
+_.path = ["{{ get_env(name='ANDROID_HOME', default=env.HOME ~ '/.android-sdk') }}/platform-tools"]
+
+[tasks."setup:sdk"]
+description = "Install the pinned Android SDK into $ANDROID_HOME (idempotent)"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+case "$(uname -s)" in Darwin) os=mac ;; *) os=linux ;; esac
+sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+if [ ! -x "$sdkmanager" ]; then
+  zip="$(mktemp -d)/cmdline-tools.zip"
+  curl -fsSL -o "$zip" "https://dl.google.com/android/repository/commandlinetools-${os}-14742923_latest.zip"
+  mkdir -p "$ANDROID_HOME/cmdline-tools"
+  unzip -q "$zip" -d "$ANDROID_HOME/cmdline-tools"
+  mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+fi
+yes | "$sdkmanager" --licenses >/dev/null || true
+"$sdkmanager" "platform-tools" "platforms;android-36" "platforms;android-37.0" "platforms;android-37.2" "build-tools;35.0.0" "build-tools;36.0.0" "build-tools;37.0.0"
+grep -qs '^sdk.dir=' local.properties || echo "sdk.dir=$ANDROID_HOME" >> local.properties
+'''
+
+[tasks.setup]
+description = "Prepare a fresh checkout for building"
+depends = ["setup:sdk"]
+
+[tasks.build]
+description = "Build the debug APK of an app (saff, iris)"
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "./gradlew :apps:{{ usage.app }}:app:assembleDebug"
+
+[tasks."build:release"]
+description = "Build the release APK of an app (signed when the KEYSTORE_* env vars are set)"
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "./gradlew :apps:{{ usage.app }}:app:assembleRelease"
+
+[tasks."bundle:release"]
+description = "Build the release AAB of an app (signed when the KEYSTORE_* env vars are set)"
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "./gradlew :apps:{{ usage.app }}:app:bundleRelease"
+
+[tasks."lint:ci"]
+description = "Lint the GitHub workflows"
+run = "actionlint"
+
+[tasks.lint]
+description = "Run Android lint on the debug variant of an app"
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "./gradlew -p apps/{{ usage.app }} lintDebug"
+
+[tasks.check]
+description = "Per-commit check of an app: debug build, Android lint, architecture tests and workflow lint"
+depends = ["lint:ci"]
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "./gradlew -p apps/{{ usage.app }} :apps:{{ usage.app }}:app:assembleDebug lintDebug :apps:{{ usage.app }}:konsist:test"
+
+[tasks."check:full"]
+description = "CI check of an app: everything in check plus the release build (R8)"
+depends = ["lint:ci"]
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "./gradlew -p apps/{{ usage.app }} :apps:{{ usage.app }}:app:assembleDebug :apps:{{ usage.app }}:app:assembleRelease lintDebug :apps:{{ usage.app }}:konsist:test"
+
+[tasks."screenshot:record"]
+description = "Render an app's screenshot tests (app and design system @Preview) and overwrite the golden images"
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "./gradlew -p apps/{{ usage.app }} recordRoborazziDebug"
+
+[tasks."screenshot:verify"]
+description = "Render an app's screenshot tests and compare them with the golden images"
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "./gradlew -p apps/{{ usage.app }} verifyRoborazziDebug"
+
+[tasks.install]
+description = "Install an app's debug APK on the connected device"
+depends = ["build {{ usage.app }}"]
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = "adb install -r apps/{{ usage.app }}/app/build/outputs/apk/debug/app-debug.apk"
+
+[tasks.clean]
+description = "Remove build outputs"
+run = "./gradlew clean"
+
+[tasks."keys:release"]
+description = "Generate an app's release keystore and print its base64"
+shell = "bash -c"
+usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
+run = '''
+set -euo pipefail
+app="$usage_app"
+keytool -genkeypair -v -keystore "$app-release.jks" -alias "$app" -keyalg RSA -keysize 4096 -validity 10000
+if [ "$(uname -s)" = Darwin ]; then base64 -i "$app-release.jks"; else base64 -w0 "$app-release.jks"; fi
+echo
+echo "Set this as the secret KEYSTORE_BASE64 (plus KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) of the GitHub environment release-$app, see RELEASING.md"
+'''
+
+[tasks."keys:debug"]
+description = "Generate the debug keystore shared by all apps and print its base64"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+keytool -genkeypair -v -keystore fallen-debug.jks -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+if [ "$(uname -s)" = Darwin ]; then base64 -i fallen-debug.jks; else base64 -w0 fallen-debug.jks; fi
+echo
+echo "Set this as the repository secret DEBUG_KEYSTORE_BASE64, see RELEASING.md"
+'''

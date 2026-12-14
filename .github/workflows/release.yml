@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    branches: [trunk]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: plan
+        run: |
+          matrix=$(for app in saff iris; do
+            version=$(.github/scripts/next-version.sh "$app")
+            [ -z "$version" ] || jq -nc --arg app "$app" --arg version "$version" '{app: $app, version: $version}'
+          done | jq -sc .)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix"
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    environment: release-${{ matrix.app }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      APP: ${{ matrix.app }}
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@v5
+      - uses: actions/cache@v6
+        with:
+          path: ~/.android-sdk
+          key: android-sdk-${{ runner.os }}-${{ hashFiles('mise.toml') }}
+      - run: mise run setup:sdk
+      - uses: gradle/actions/setup-gradle@v5
+      - id: meta
+        run: |
+          . .github/scripts/app.sh "$APP"
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+      - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Missing secret $v in the release-$APP environment, see RELEASING.md"; exit 1; }
+          done
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          [ "$RUN_ATTEMPT" -lt 10 ] || { echo "::error::run_attempt $RUN_ATTEMPT is too high, the versionCode scheme (run_number*10+attempt) cannot represent attempts above 9; push a new commit instead of re-running"; exit 1; }
+          export VERSION_CODE=$((RUN_NUMBER * 10 + RUN_ATTEMPT))
+          export VERSION_NAME=$VERSION
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          mise run build:release "$APP"
+          mise run bundle:release "$APP"
+          out=apps/$APP/app/build/outputs
+          mv "$out/apk/release/app-release.apk" "$APP-$VERSION.apk"
+          mv "$out/bundle/release/app-release.aab" "$APP-$VERSION.aab"
+          cp "$out/mapping/release/mapping.txt" "$APP-mapping.txt"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$APP-v$VERSION"
+          prev=$(git describe --tags --abbrev=0 --match "$APP-v*" 2>/dev/null || true)
+          { echo "<!-- version-code: $VERSION_CODE -->"; echo '<!-- changelog -->'; .github/scripts/changelog.sh "$APP" ${prev:+"$prev..HEAD"}; } > notes.md
+          gh release create "$tag" --draft --title "$APP $VERSION" --prerelease \
+            --target "$GITHUB_SHA" --notes-file notes.md "$APP-$VERSION.apk" "$APP-$VERSION.aab"
+          gh release edit "$tag" --draft=false --prerelease
+      - id: play
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$PLAY_JSON" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is empty in the release-$APP environment, skipping the Google Play upload (see RELEASING.md)"
+          fi
+      - if: steps.play.outputs.enabled == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.meta.outputs.package }}
+          releaseFiles: ${{ matrix.app }}-${{ matrix.version }}.aab
+          tracks: alpha
+          mappingFile: ${{ matrix.app }}-mapping.txt
+          status: completed

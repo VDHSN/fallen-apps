@@ -8,4 +8,5 @@ eval "$(mise activate bash)"
 mise trust
 mise install
 mise run setup
-echo "Done. Next: mise run build"
+git config core.hooksPath .githooks
+echo "Done. Next: mise run build saff (or iris)"

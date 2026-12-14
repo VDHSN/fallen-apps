@@ -1,0 +1,99 @@
+name: Promote
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App to promote
+        type: choice
+        options: [saff, iris]
+        required: true
+      version:
+        description: Release version, e.g. 1.2.0 (tag <app>-v<version>)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  target:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.target.outputs.app }}
+      tag: ${{ steps.target.outputs.tag }}
+    steps:
+      - id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_APP: ${{ inputs.app }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = release ]; then
+            tag=$RELEASE_TAG
+            app=${tag%%-v*}
+          else
+            app=$INPUT_APP
+            tag=$app-v$INPUT_VERSION
+          fi
+          case $app in
+            saff | iris) echo "app=$app" >> "$GITHUB_OUTPUT"; echo "tag=$tag" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::notice::$tag is not an app release, nothing to promote" ;;
+          esac
+
+  notes:
+    needs: target
+    if: needs.target.outputs.app != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ needs.target.outputs.app }}
+          TAG: ${{ needs.target.outputs.tag }}
+        run: |
+          read -r CREATED < <(gh release view "$TAG" --json createdAt --jq .createdAt)
+          BODY=$(gh release view "$TAG" --json body --jq .body)
+          prev=$(gh release list --exclude-pre-releases --exclude-drafts --limit 100 --json tagName,createdAt \
+            --jq "[.[] | select(.createdAt < \"$CREATED\" and .tagName != \"$TAG\" and (.tagName | startswith(\"$APP-v\")))][0].tagName // empty")
+          BODY=${BODY//$'\r'/}
+          marker='<!-- changelog -->'
+          {
+            if printf '%s\n' "$BODY" | awk -v m="$marker" '{t=$0; gsub(/^[ \t]+|[ \t]+$/, "", t)} t == m {f=1} END {exit !f}'; then
+              printf '%s\n' "$BODY" | awk -v m="$marker" '{t=$0; gsub(/^[ \t]+|[ \t]+$/, "", t)} t == m {exit} {print}'
+            fi
+            echo "$marker"
+            .github/scripts/changelog.sh "$APP" "${prev:+$prev..}$TAG"
+          } > notes.md
+          gh release edit "$TAG" --notes-file notes.md
+
+  play:
+    needs: [target, notes]
+    runs-on: ubuntu-latest
+    environment: release-${{ needs.target.outputs.app }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ needs.target.outputs.app }}
+          TAG: ${{ needs.target.outputs.tag }}
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is empty in the release-$APP environment, skipping the Google Play promotion (see RELEASING.md)"
+            exit 0
+          fi
+          . .github/scripts/app.sh "$APP"
+          gh release view "$TAG" --json body --jq .body | tr -d '\r' > notes.txt
+          code=$(sed -n 's/^<!-- version-code: \([0-9][0-9]*\) -->$/\1/p' notes.txt | head -n1)
+          [ -n "$code" ] || { echo "::error::$TAG notes have no '<!-- version-code: N -->' line, cannot tell which Play build to promote"; exit 1; }
+          export PLAY_JSON
+          .github/scripts/play-promote.sh "$package" "$code" notes.txt
