@@ -1,4 +1,4 @@
-# Iris
+# <img src="icon.png" width="64" height="64" alt="" style="vertical-align: middle; border-radius: 22%"> Iris
 
 Shoot video with the look of Super 8 and 16mm film. Free, no ads, no tracking.
 
