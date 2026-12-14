@@ -8,6 +8,3 @@ local.properties
 *.jks
 *.keystore
 *.b64
-.terraform/
-*.tfstate
-*.tfstate.*

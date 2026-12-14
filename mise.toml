@@ -1,7 +1,6 @@
 [tools]
 java = "temurin-21"
 actionlint = "1.7.7"
-terraform = "1.9"
 
 [env]
 ANDROID_HOME = "{{ get_env(name='ANDROID_HOME', default=env.HOME ~ '/.android-sdk') }}"
@@ -44,6 +43,10 @@ run = "./gradlew :apps:{{ usage.app }}:app:assembleRelease"
 description = "Build the release AAB of an app (signed when the KEYSTORE_* env vars are set)"
 usage = 'arg "<app>" help="App to act on" { choices "saff" "iris" }'
 run = "./gradlew :apps:{{ usage.app }}:app:bundleRelease"
+
+[tasks."repo:setup"]
+description = "Configure the GitHub repo (settings, trunk ruleset, release environments) with gh; idempotent. REQUIRE_CI_OK=1 requires the ci-ok check"
+run = ".github/scripts/repo-setup.sh"
 
 [tasks."lint:ci"]
 description = "Lint the GitHub workflows"

@@ -8,7 +8,7 @@ Pull requests (and trunk pushes) run CI for the apps they touch and attach a deb
 
 ## One-time setup per app: environment secrets
 
-Releases run in the GitHub environment `release-<app>` (created by `infra/github`, limited to `trunk`). Generate the keystore locally (never commit it; `*.jks` is gitignored) and print its base64:
+Releases run in the GitHub environment `release-<app>` (created by `mise run repo:setup`, limited to `trunk`). Generate the keystore locally (never commit it; `*.jks` is gitignored) and print its base64:
 
 ```sh
 mise run keys:release saff     # or iris

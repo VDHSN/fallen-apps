@@ -37,8 +37,7 @@ Every task that acts on an app takes its name as the argument.
 apps/<app>/        app, designsystem, lint-rules and konsist modules (:apps:<app>:<module>)
 build-logic/       convention plugins (fallen.*)
 gradle/            version catalog and wrapper
-infra/github/      Terraform for the repository, ruleset and release environments
-.github/           CI, release and promote workflows, release scripts
+.github/           CI, release and promote workflows, release scripts, repo-setup.sh (gh repo settings)
 mise.toml          tools and tasks
 ```
 
