@@ -1,4 +1,4 @@
-# Saffron Launcher
+# <img src="icon.png" width="64" height="64" alt="" style="vertical-align: middle; border-radius: 22%"> Saffron Launcher
 
 Saffron Launcher replaces your Android home screen with a short list of named drawers. Tap a drawer to see the apps inside, or swipe up for all your apps.
 
