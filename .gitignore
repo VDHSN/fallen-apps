@@ -18,3 +18,11 @@ local.properties
 .cxx/
 captures/
 .DS_Store
+*.apk
+*.aab
+*-mapping.txt
+*.hprof
+.vscode/
+.fleet/
+*.log
+.externalNativeBuild/
