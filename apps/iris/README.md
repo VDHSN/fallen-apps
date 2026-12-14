@@ -23,7 +23,7 @@ The full list of looks and behaviours is in the [product requirements](docs/iris
 
 ## Privacy
 
-Iris requests the camera and microphone permissions. It has no internet permission, no accounts, no ads, no analytics and no crash reporting. Clips are written to your device and nothing leaves it. See the [privacy policy](docs/play-store/privacy-policy.md).
+Iris requests the camera and microphone permissions. It has no internet permission, no accounts, no ads, no analytics and no crash reporting. Clips are written to your device and nothing leaves it. See the [privacy policy](https://vdhsn.github.io/fallen-apps/iris/privacy).
 
 ## Install
 

@@ -29,6 +29,7 @@ Each app keeps its own design system (`S` prefix in saff, `I` prefix in iris); n
 ## Tooling
 - The project uses mise for tools and tasks; run `./bootstrap.sh` once.
 - Use `mise run <task> <app>` (`build`, `check`, `check:full`, `lint`, `screenshot:verify`, `screenshot:record`, `install`, `keys:release`) with `saff` or `iris` instead of direct gradlew/sdkmanager/keytool calls unless no task covers it. `setup`, `lint:ci`, `keys:debug` and `clean` take no app.
+- Public sites and privacy policies live in `docs/<app>/` at the repo root (GitHub Pages, https://vdhsn.github.io/fallen-apps/); internal docs stay in `apps/<app>/docs/`. Docs-only changes build no app.
 - CI builds only the apps whose files (or the shared build files) changed. Releases are per app: tags `<app>-v<semver>`, see [RELEASING.md](RELEASING.md).
 
 ## Architecture note

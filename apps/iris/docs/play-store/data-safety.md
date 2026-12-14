@@ -24,7 +24,7 @@ Answers for the Play Console **App content > Data safety** form. They follow wha
 | Do you provide a way for users to request that their data be deleted? | Not shown (no data collected) | Users delete their own clips from their gallery. |
 | Data types (audio, photos and videos, etc.) | None selected | Same reason as the first row. |
 | Independent security review | No | Optional. |
-| Privacy policy URL | Required | Use the hosted [privacy policy](privacy-policy.md). |
+| Privacy policy URL | Required | Use the hosted [privacy policy](https://vdhsn.github.io/fallen-apps/iris/privacy) (source: [docs/iris/privacy.md](../../../../docs/iris/privacy.md)). |
 
 ## Related declarations to make at the same time
 

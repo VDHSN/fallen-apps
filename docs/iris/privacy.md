@@ -1,8 +1,8 @@
 # Iris Privacy Policy
 
-Effective date: `<EFFECTIVE DATE, YYYY-MM-DD>`
+Effective date: 2026-12-13
 
-Iris ("the app") is a video camera app published by `<DEVELOPER NAME>`. Contact: `<DEVELOPER CONTACT EMAIL>`.
+Iris ("the app") is a video camera app published by Adam Veldhousen. Contact: see the end of this policy.
 
 This policy describes what Iris does with your information. In short: Iris does not collect, store on a server, or share any personal information.
 
@@ -37,4 +37,4 @@ If the app's behaviour changes, this policy will be updated and the effective da
 
 ## Contact
 
-`<DEVELOPER NAME>` at `<DEVELOPER CONTACT EMAIL>`.
+Open an issue at [github.com/VDHSN/fallen-apps/issues](https://github.com/VDHSN/fallen-apps/issues).

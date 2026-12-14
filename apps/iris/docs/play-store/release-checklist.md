@@ -70,7 +70,7 @@ Play requires new apps and updates to target a recent Android API level, raised 
 
 Fill in under **Policy > App content**:
 
-- [ ] Privacy policy: host [privacy-policy.md](privacy-policy.md) at a public URL (for example GitHub Pages) after filling in the placeholders, then paste the URL.
+- [ ] Privacy policy: published by GitHub Pages from [docs/iris/privacy.md](../../../../docs/iris/privacy.md); paste `https://vdhsn.github.io/fallen-apps/iris/privacy`.
 - [ ] Data safety: [data-safety.md](data-safety.md).
 - [ ] Content rating: [content-rating.md](content-rating.md).
 - [ ] Ads: No. Target audience: not children. App access: no restrictions.

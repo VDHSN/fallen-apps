@@ -74,8 +74,8 @@ Play has no free-text keywords field. In the Console you choose up to 5 tags fro
 ## Contact details (Console, required)
 
 - Email: `<DEVELOPER CONTACT EMAIL>` (shown publicly)
-- Website: optional, `<WEBSITE URL OR REPO URL>`
-- Privacy policy URL: a public URL hosting [privacy-policy.md](privacy-policy.md) (see the [release checklist](release-checklist.md))
+- Website: `https://vdhsn.github.io/fallen-apps/iris/` (source: [docs/iris/index.md](../../../../docs/iris/index.md), keep it in step with this listing)
+- Privacy policy URL: `https://vdhsn.github.io/fallen-apps/iris/privacy` (source: [docs/iris/privacy.md](../../../../docs/iris/privacy.md))
 
 ## What's new template (max 500)
 

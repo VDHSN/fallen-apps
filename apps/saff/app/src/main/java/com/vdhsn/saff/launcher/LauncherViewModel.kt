@@ -395,4 +395,4 @@ fun retryDelayMs(failures: Int) = minOf(10_000L shl minOf(failures, 7), 15 * 60_
 /** The model can be closed: no conversation to keep, no reply or download running. */
 fun canRelease(chat: ChatState, replying: Boolean, downloading: Boolean) = chat.messages.isEmpty() && !replying && !downloading
 
-private const val WEBSITE_URL = "https://adamveld12.github.io/saff/"
+private const val WEBSITE_URL = "https://vdhsn.github.io/fallen-apps/saff/"
