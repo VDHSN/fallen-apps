@@ -8,7 +8,7 @@ import org.junit.Test
 
 private const val DS = "app.iris.designsystem"
 private val LEVELS = listOf("atoms", "molecules", "organisms")
-private val designsystem = Konsist.scopeFromDirectory("designsystem/src/main")
+private val designsystem = Konsist.scopeFromDirectory("apps/iris/designsystem/src/main")
 
 class ArchitectureTest {
     @Test
@@ -29,7 +29,7 @@ class ArchitectureTest {
     /** Screens live in `app.iris.ui`. */
     @Test
     fun `ui imports no material3`() {
-        Konsist.scopeFromDirectory("app/src/main").files.withPackage("app.iris.ui..")
+        Konsist.scopeFromDirectory("apps/iris/app/src/main").files.withPackage("app.iris.ui..")
             .assertFalse { file -> file.imports.any { it.name.startsWith("androidx.compose.material3") } }
     }
 

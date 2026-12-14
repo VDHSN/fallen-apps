@@ -1,21 +1,12 @@
-plugins {
-    id("org.jetbrains.kotlin.jvm")
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
+plugins { id("fallen.jvm") }
 
 dependencies {
-    testImplementation("com.lemonappdev:konsist:0.17.3")
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.konsist)
+    testImplementation(libs.junit)
 }
 
-// Konsist reads the other modules' sources from the repository root.
+// Konsist resolves the paths in the tests against the repository root and reads this app's other modules.
 tasks.test {
-    workingDir = rootDir
-    inputs.files(fileTree("$rootDir/designsystem/src/main"), fileTree("$rootDir/app/src/main"))
+    val appDir = projectDir.parentFile
+    inputs.files(fileTree("$appDir/designsystem/src/main"), fileTree("$appDir/app/src/main"))
 }

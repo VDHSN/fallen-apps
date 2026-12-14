@@ -1,6 +1,0 @@
-.worktrees/
-.gradle/
-build/
-local.properties
-*.jks
-.kotlin/

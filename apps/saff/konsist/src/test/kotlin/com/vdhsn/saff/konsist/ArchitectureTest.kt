@@ -8,7 +8,7 @@ import org.junit.Test
 
 private const val DS = "com.vdhsn.saff.designsystem"
 private val LEVELS = listOf("atoms", "molecules", "organisms")
-private val designsystem = Konsist.scopeFromDirectory("designsystem/src/main")
+private val designsystem = Konsist.scopeFromDirectory("apps/saff/designsystem/src/main")
 
 class ArchitectureTest {
     @Test
@@ -28,7 +28,7 @@ class ArchitectureTest {
 
     @Test
     fun `ui imports no material3`() {
-        Konsist.scopeFromDirectory("app/src/main").files.withPackage("com.vdhsn.saff.launcher.ui..")
+        Konsist.scopeFromDirectory("apps/saff/app/src/main").files.withPackage("com.vdhsn.saff.launcher.ui..")
             .assertFalse { file -> file.imports.any { it.name.startsWith("androidx.compose.material3") } }
     }
 
