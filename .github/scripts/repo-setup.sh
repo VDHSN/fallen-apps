@@ -7,6 +7,8 @@ repo="${REPO:-VDHSN/fallen-apps}"
 apps=(saff iris)
 api() { gh api --silent -H "X-GitHub-Api-Version: 2022-11-28" "$@"; }
 
+gh api "repos/$repo/branches/trunk" --silent 2>/dev/null || { echo "trunk is not on GitHub yet: git push -u origin trunk, then re-run" >&2; exit 1; }
+
 echo "repo settings"
 api -X PATCH "repos/$repo" --input - <<'JSON'
 {
