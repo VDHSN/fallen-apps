@@ -19,9 +19,9 @@ Play requires **Play App Signing** for new apps. Two keys are involved:
 | App signing key | Google | Signs the APKs that users install from Play. |
 | Upload key | You | Signs the bundle you upload so Play knows it came from you. |
 
-Relation to the existing `IRIS_*` keystore (see [RELEASING.md](../../RELEASING.md)): the keystore created by `mise run keys:release` and stored as `IRIS_KEYSTORE_BASE64` signs the GitHub Release APKs today. Options:
+Relation to the existing release keystore (see [RELEASING.md](../../../RELEASING.md)): the keystore created by `mise run keys:release iris` and stored as `KEYSTORE_BASE64` in the `release-iris` environment signs the GitHub Release APKs today. Options:
 
-1. **Use it as the upload key (recommended, least work).** Enrol in Play App Signing and let Google generate a new app signing key. The `IRIS_*` keystore then only proves uploads. If it is lost or leaked, you can ask Play to reset the upload key.
+1. **Use it as the upload key (recommended, least work).** Enrol in Play App Signing and let Google generate a new app signing key. That keystore then only proves uploads. If it is lost or leaked, you can ask Play to reset the upload key.
 2. **Upload it as the app signing key.** Needed only if Play and GitHub installs must share one signature so users can update between them. Exporting and uploading the key is irreversible. Choose this only deliberately.
 
 Consequence of option 1: the Play build and the GitHub Release APK are signed with different keys, so a phone cannot update from one to the other without uninstalling. Say so in the release notes, or ship via one channel only.
@@ -32,22 +32,13 @@ Keep backing up the keystore and passwords, as RELEASING.md says.
 
 Play requires new apps to be uploaded as an Android App Bundle, not an APK.
 
-**Gap:** `.github/workflows/release.yml` runs `./gradlew assembleRelease` and publishes `iris-<version>.apk` to GitHub Releases. There is no bundle step and no `mise` task for it.
-
-Change needed (not made here):
-
-- Add a step or task running `./gradlew bundleRelease -PversionName="$VERSION" -PversionCode="$RUN_NUMBER"` with the same `IRIS_KEYSTORE_*` environment, producing `app/build/outputs/bundle/release/app-release.aab`.
-- Keep or drop the APK step depending on whether GitHub Releases should keep shipping APKs.
-- Upload the AAB as a workflow artifact or attach it to the GitHub Release, so it can be uploaded to Play by hand (or with a Play publishing action and a service account, later).
-- Optionally add a `bundle:release` task to `mise.toml` next to `build:release`.
-
-Until then you can build one locally with the release keystore environment variables set: `./gradlew bundleRelease`.
+The release workflow builds the signed AAB with `mise run bundle:release iris` and attaches `iris-<version>.aab` to the GitHub Release, and uploads it to Play closed testing when `PLAY_SERVICE_ACCOUNT_JSON` is set (see [RELEASING.md](../../../RELEASING.md)). The first upload of a new app still has to be done by hand.
 
 ## 4. Version code
 
 Play needs every upload to have a higher integer `versionCode` than any before it, up to 2,100,000,000.
 
-Current scheme: the release workflow passes `-PversionCode="$RUN_NUMBER"` (the GitHub Actions run number of the workflow) and `-PversionName=<semver from Conventional Commits>`. Local builds fall back to `versionCode = 1`.
+Current scheme: the release workflow sets `VERSION_CODE` to `run_number * 10 + run_attempt` and `VERSION_NAME` to the semver computed from Conventional Commits. Local builds fall back to `versionCode = 1`.
 
 - The run number always increases, so the rule holds as long as uploads come from this workflow.
 - A local build (`versionCode` 1) can never be uploaded to Play after any CI build.

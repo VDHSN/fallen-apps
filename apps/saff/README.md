@@ -2,8 +2,8 @@
 
 **A minimal, fast Android launcher.**
 
-[![Build](https://img.shields.io/github/actions/workflow/status/adamveld12/saff/build.yml?branch=trunk)](https://github.com/adamveld12/saff/actions/workflows/build.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/VDHSN/fallen-apps/ci.yml?branch=trunk)](https://github.com/VDHSN/fallen-apps/actions/workflows/ci.yml)
+[![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](../../LICENSE)
 ![Min SDK](https://img.shields.io/badge/min%20SDK-26-green)
 
 Saffron replaces your home screen with a short list of named drawers. Tap a drawer to see the apps inside it, swipe up for everything else.
@@ -37,30 +37,19 @@ Saffron declares no internet permission and has no ads, tracking or analytics. S
 
 ## Install
 
-Download the latest APK from [GitHub Releases](https://github.com/adamveld12/saff/releases) and install it. Requires Android 8.0 or newer. Then set Saffron as your default home app.
+Download the latest APK from [GitHub Releases](https://github.com/VDHSN/fallen-apps/releases) and install it. Requires Android 8.0 or newer. Then set Saffron as your default home app.
 
 ## Development
 
+Saffron lives in the [fallen-apps](../../README.md) monorepo. Run the one-time `./bootstrap.sh` at the repository root, then:
+
 ```sh
-./bootstrap.sh        # once: installs mise, JDK 21 and the Android SDK
-mise run build        # debug APK
-mise run check        # debug build, Android lint, architecture tests and workflow lint
-mise run install      # install the debug APK on a connected device
+mise run build saff        # debug APK
+mise run check saff        # debug build, Android lint, architecture tests and workflow lint
+mise run install saff      # install the debug APK on a connected device
 ```
 
-| Task | What it does |
-| --- | --- |
-| `setup` | Install the pinned Android SDK and prepare a fresh checkout |
-| `build` | Build the debug APK |
-| `build:share` | Build a debug-signed APK with the release package name for Play internal app sharing |
-| `build:release`, `bundle:release` | Build the release APK or AAB |
-| `check` | Build debug and release; run Android lint, Konsist architecture tests and workflow lint |
-| `check:full` | `check` plus the release build (R8); run by CI |
-| `lint:ci` | Lint the GitHub workflows with actionlint |
-| `screenshot:record`, `screenshot:verify` | Record or verify app and design-system screenshot goldens |
-| `install` | Build and install the debug APK on a connected device |
-| `clean` | Remove build outputs |
-| `keys:release`, `keys:debug` | Generate signing keystores and print their base64 |
+Tasks that take an app: `build`, `build:release`, `bundle:release`, `check`, `check:full` (adds the release build, R8; run by CI), `lint`, `screenshot:record`, `screenshot:verify` (app and design-system goldens), `install` and `keys:release`. See the [root README](../../README.md) for the full list.
 
 ## Tech stack
 
@@ -75,18 +64,17 @@ app/             launcher, Compose screens, services and Room schemas
 designsystem/    UI tokens and reusable components
 lint-rules/      custom Android lint rules
 konsist/         architecture tests
-.github/         CI workflows and changelog script
-mise.toml        tools and tasks
+docs/            website, how-tos and Play listing
 ```
 
 ## Releasing
 
-Every push to `trunk` publishes a signed pre-release APK and AAB. Pre-releases can be promoted to stable; see [RELEASING.md](RELEASING.md) for signing, Google Play and promotion details.
+Releasable commits to `trunk` publish a signed pre-release `saff-v<version>` with an APK and AAB. Pre-releases can be promoted to stable; see [RELEASING.md](RELEASING.md) and the [monorepo guide](../../RELEASING.md).
 
 ## Contributing
 
-Use [Conventional Commits](https://www.conventionalcommits.org/), rebase onto `trunk`, and PRs are rebase-merged. See [AGENTS.md](AGENTS.md) for the project principles.
+Use [Conventional Commits](https://www.conventionalcommits.org/) with the `saff` scope (`feat(saff): ...`), rebase onto `trunk`, and PRs are rebase-merged. See [AGENTS.md](AGENTS.md) and the root [AGENTS.md](../../AGENTS.md) for the project principles.
 
 ## License
 
-[MIT](LICENSE)
+[GPLv3](../../LICENSE)

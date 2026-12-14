@@ -28,8 +28,8 @@ Voice search, brightness and Do Not Disturb use optional permissions that you ca
 Every successful trunk release is published on GitHub, initially as a prerelease. Download the signed APK to install it on your Android device.
 
 <p id="release-links">
-  <a id="apk-link" href="https://github.com/adamveld12/saff/releases">Find an APK on GitHub</a>
-  · <a id="release-link" href="https://github.com/adamveld12/saff/releases">Browse releases</a>
+  <a id="apk-link" href="https://github.com/VDHSN/fallen-apps/releases">Find an APK on GitHub</a>
+  · <a id="release-link" href="https://github.com/VDHSN/fallen-apps/releases">Browse releases</a>
 </p>
 <p id="release-status">Visit GitHub for the latest release.</p>
 

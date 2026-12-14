@@ -2,7 +2,8 @@
 
 **A plain video camera for Android with the look of Super 8 and 16mm film.**
 
-[![Build](https://img.shields.io/github/actions/workflow/status/adamveld12/iris/build.yml?branch=trunk)](https://github.com/adamveld12/iris/actions/workflows/build.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/VDHSN/fallen-apps/ci.yml?branch=trunk)](https://github.com/VDHSN/fallen-apps/actions/workflows/ci.yml)
+[![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](../../LICENSE)
 ![Min SDK](https://img.shields.io/badge/min%20SDK-29-green)
 
 Pick a format and a film stock, record, and each clip is saved to your gallery right away. The viewfinder and the recording use the same rendered frame, so what you see is what you get. Iris is free, with no ads and no in-app purchases.
@@ -26,28 +27,19 @@ Iris requests the camera and microphone permissions. It has no internet permissi
 
 ## Install
 
-Download the latest APK from [GitHub Releases](https://github.com/adamveld12/iris/releases) and install it. Requires Android 10 or newer and a device with OpenGL ES 3.0. Google Play preparation is covered in the [Play Store guide](docs/play-store/README.md).
+Download the latest APK from [GitHub Releases](https://github.com/VDHSN/fallen-apps/releases) and install it. Requires Android 10 or newer and a device with OpenGL ES 3.0. Google Play preparation is covered in the [Play Store guide](docs/play-store/README.md).
 
 ## Development
 
+Iris lives in the [fallen-apps](../../README.md) monorepo. Run the one-time `./bootstrap.sh` at the repository root, then:
+
 ```sh
-./bootstrap.sh        # once: installs mise, JDK 17 and the Android SDK
-mise run build        # debug APK
-mise run check        # workflow lint, Android lint, architecture tests and debug build
-mise run install      # install the debug APK on a connected device
+mise run build iris        # debug APK
+mise run check iris        # workflow lint, Android lint, architecture tests and debug build
+mise run install iris      # install the debug APK on a connected device
 ```
 
-| Task | What it does |
-| --- | --- |
-| `setup` | Install the pinned Android SDK and prepare a fresh checkout |
-| `build` | Build the debug APK |
-| `build:release` | Build the release APK, signed when the `IRIS_KEYSTORE_*` variables are set |
-| `check` | Workflow lint, Android lint, Konsist architecture tests and the debug build |
-| `lint`, `lint:ci` | Android lint alone, or lint the GitHub workflows with actionlint |
-| `screenshot:record`, `screenshot:verify` | Record or verify the design-system screenshot goldens |
-| `install` | Build and install the debug APK on a connected device |
-| `clean` | Remove build outputs |
-| `keys:release`, `keys:debug` | Generate signing keystores and print their base64 |
+Tasks that take an app: `build`, `build:release`, `bundle:release`, `check`, `check:full`, `lint`, `screenshot:record`, `screenshot:verify` (design-system goldens), `install` and `keys:release`. See the [root README](../../README.md) for the full list.
 
 The debug build installs next to the release app as "Iris debug" (`com.vdhsn.iris.debug`).
 
@@ -69,11 +61,11 @@ konsist/         architecture tests
 assets/          stock LUTs (assets/luts) and grain texture (assets/grain)
 tools/           lutgen and graingen asset generators
 docs/            product requirements, Play Store guide
-.github/         CI workflows
-mise.toml        tools and tasks
 ```
 
 ## Tools
+
+Run them from `apps/iris`.
 
 - [`tools/lutgen`](tools/lutgen/README.md) generates the stock LUTs (33³ `.cube`) from parameter files with a physical negative and print model.
 - [`tools/graingen`](tools/graingen/README.md) generates the tileable film grain texture.
@@ -82,11 +74,11 @@ Both are Python 3 with the standard library only.
 
 ## Releasing
 
-Every push to `trunk` with a releasable Conventional Commit publishes a signed release APK to GitHub Releases, with a changelog. See [RELEASING.md](RELEASING.md) for signing secrets and the flow.
+A releasable Conventional Commit on `trunk` publishes a signed pre-release `iris-v<version>` (APK and AAB, with a changelog) to GitHub Releases and Play closed testing. See [RELEASING.md](RELEASING.md) and the [monorepo guide](../../RELEASING.md).
 
 ## Contributing
 
-Use [Conventional Commits](https://www.conventionalcommits.org/), rebase onto `trunk`, and PRs are rebase-merged. See [AGENTS.md](AGENTS.md) for the project principles.
+Use [Conventional Commits](https://www.conventionalcommits.org/) with the `iris` scope (`feat(iris): ...`), rebase onto `trunk`, and PRs are rebase-merged. See [AGENTS.md](AGENTS.md) and the root [AGENTS.md](../../AGENTS.md) for the project principles.
 
 ## Trademarks
 
