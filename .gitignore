@@ -8,3 +8,13 @@ local.properties
 *.jks
 *.keystore
 *.b64
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+*.key
+*service-account*.json
+.cxx/
+captures/
+.DS_Store
