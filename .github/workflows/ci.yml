@@ -23,6 +23,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Check commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          msg=$(mktemp)
+          for c in $(git rev-list "$BASE..$HEAD"); do
+            git log -1 --format=%B "$c" > "$msg"
+            .githooks/commit-msg "$msg" || { echo "::error::commit ${c:0:12} fails the commit-msg check"; exit 1; }
+          done
       # Plain git diff: dorny/paths-filter rejects the repo's SHA-256 commit IDs.
       - id: apps
         env:
