@@ -1,9 +1,14 @@
+# The repo was created by hand on GitHub; Terraform adopts it. LICENSE is committed, so no license_template.
+import {
+  to = github_repository.fallen_apps
+  id = "fallen-apps"
+}
+
 resource "github_repository" "fallen_apps" {
-  name             = "fallen-apps"
-  description      = "Android app monorepo"
-  visibility       = "public"
-  license_template = "gpl-3.0"
-  auto_init        = false # existing history is pushed, see README
+  name        = "fallen-apps"
+  description = "Anarchy in Android form"
+  visibility  = "public"
+  has_wiki    = false
 
   has_issues   = true
   has_projects = false

@@ -8,10 +8,9 @@ State is local (`terraform.tfstate`, gitignored). Never commit it.
 
 1. Export a token with repo + admin rights: `export GITHUB_TOKEN=...`
 2. `terraform init`
-3. Repo not created yet (`auto_init=false`, so existing history can be pushed):
-   `terraform apply -target=github_repository.fallen_apps`
-4. Push history: `git remote add origin git@github.com:VDHSN/fallen-apps.git && git push -u origin trunk`
-5. `terraform apply` (sets trunk as default branch, ruleset, environments).
+3. Push history first, since the repo already exists (empty) and the default branch needs `trunk`:
+   `git remote add origin git@github.com:VDHSN/fallen-apps.git && git push -u origin trunk`
+4. `terraform apply` (imports the existing repo, then sets its settings, trunk as default branch, ruleset, environments).
 
 Secrets (per `release-<app>` environment, and repo-level `DEBUG_KEYSTORE_BASE64`) are set manually.
 
