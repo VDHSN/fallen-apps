@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
                     history,
                     catalogService(applicationContext),
                     prompt,
+                    SystemEvalExportService(applicationContext),
                     images,
                     calendar,
                     SystemWallpaperService(applicationContext),

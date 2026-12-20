@@ -207,6 +207,8 @@ sealed interface LauncherEvent {
     /** Dev mode: run the assistant eval; [EvalFinished] brings the calls it recorded. */
     data object EvalRequested : LauncherEvent
     data class EvalFinished(val run: EvalRun) : LauncherEvent
+    /** Dev mode: share the last eval run, copied to the clipboard or saved to Downloads. */
+    data class EvalExportRequested(val toFile: Boolean) : LauncherEvent
     data object WebsiteRequested : LauncherEvent
     data class SearchSettingsChanged(val settings: SearchSettings) : LauncherEvent
     /** The stored settings changed elsewhere, e.g. by the assistant; nothing to store. */
@@ -354,9 +356,9 @@ fun reduce(state: LauncherState, event: LauncherEvent): LauncherState = when (ev
     ).let {
         if (event.granted) askDone(it) else ask(it, null, false)
     }
-    is LauncherEvent.WebSearchRequested, LauncherEvent.ModelCheckRequested, LauncherEvent.CatalogRequested, LauncherEvent.WebsiteRequested -> state
+    is LauncherEvent.WebSearchRequested, LauncherEvent.ModelCheckRequested, LauncherEvent.CatalogRequested, LauncherEvent.WebsiteRequested, is LauncherEvent.EvalExportRequested -> state
     LauncherEvent.EvalRequested -> state.copy(eval = state.eval.copy(running = true))
-    is LauncherEvent.EvalFinished -> state.copy(eval = EvalState(false, scoreEval(EVAL_CASES, event.run.calls), wordCount(PROMPT_INSTRUCTIONS), event.run.promptTokens))
+    is LauncherEvent.EvalFinished -> state.copy(eval = EvalState(false, scoreEval(EVAL_CASES, event.run.replies), wordCount(PROMPT_INSTRUCTIONS), event.run.promptTokens))
     LauncherEvent.SearchSettingsRequested -> state.copy(searchSettingsOpen = true)
     LauncherEvent.TipsRequested -> state.copy(tipsOpen = true)
     LauncherEvent.WalkthroughStarted -> if (WALKTHROUGH_TIPS.isEmpty()) state else state.copy(walkthroughPage = 0)
