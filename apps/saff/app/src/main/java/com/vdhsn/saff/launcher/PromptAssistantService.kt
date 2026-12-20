@@ -107,7 +107,8 @@ class MlKitPromptAssistantService(
     /** Dry run: only the model's first reply to each of [requests] is read, so no tool runs. */
     override suspend fun run(requests: List<String>) = EvalRun(
         requests.map { q ->
-            orElse<Turn.Call?>(null) { listOf(Turn.User(q)).let { start -> generate(request(start + preload(start, q, null), null), 0) {}.calls.firstOrNull() } }
+            try { listOf(Turn.User(q)).let { start -> generate(request(start + preload(start, q, null), null), 0) {} }.let { EvalReply(it.calls.firstOrNull(), it.text) } }
+            catch (e: CancellationException) { throw e } catch (e: Exception) { EvalReply(null, "Error: ${e.message}") }
         },
         orElse(estimateTokens(PROMPT_INSTRUCTIONS)) { client.model.countTokens(request(listOf(Turn.User("Hi")), null)).totalTokens },
     )

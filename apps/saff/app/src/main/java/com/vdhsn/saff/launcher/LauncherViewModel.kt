@@ -42,6 +42,7 @@ class LauncherViewModel(
     private val history: ChatHistoryService,
     private val catalog: CatalogService,
     private val eval: EvalService,
+    private val evalExport: EvalExportService,
     private val images: ImageService,
     private val calendar: CalendarService,
     wallpaper: WallpaperService,
@@ -271,6 +272,12 @@ class LauncherViewModel(
             }
             LauncherEvent.CatalogRequested -> catalog.open()
             LauncherEvent.EvalRequested -> if (!before.eval.running) viewModelScope.launch { send(LauncherEvent.EvalFinished(eval.run(EVAL_CASES.map { it.request }))) }
+            is LauncherEvent.EvalExportRequested -> launchIo {
+                val now = clock.nowMillis()
+                val json = evalJson(before.eval, now)
+                val worked = if (event.toFile) evalExport.save(evalFileName(now), json) else evalExport.copy(json)
+                send(LauncherEvent.ActionFailed(evalExportMessage(event.toFile, worked)))
+            }
             LauncherEvent.WebsiteRequested -> if (!systemApps.openUrl(WEBSITE_URL)) send(LauncherEvent.ActionFailed("No browser found"))
             LauncherEvent.SearchSettingsRequested -> {
                 if (state.chat.model == ModelStatus.Unavailable) checkModel()
