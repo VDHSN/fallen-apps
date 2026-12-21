@@ -20,7 +20,7 @@ showkase = "1.0.5"
 previewScanner = "0.11.1"
 camerax = "1.7.0"
 navigation = "2.10.2"
-appfunctions = "1.1.0-alpha01"  # genai-agent 1.0.0-alpha2 does not declare AppFunctions in its POM, so its documented pairing is unconfirmed; the app calls into AppFunctions directly.
+appfunctions = "1.1.0-alpha02"  # genai-agent 1.0.0-alpha2 does not declare AppFunctions in its POM, so its documented pairing is unconfirmed; the app calls into AppFunctions directly.
 
 [libraries]
 # Gradle plugins the build-logic convention plugins apply (plugin ids are used without versions).
