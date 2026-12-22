@@ -84,6 +84,7 @@ import com.vdhsn.saff.launcher.availableActions
 import com.vdhsn.saff.launcher.canAttach
 import com.vdhsn.saff.launcher.columnsOrder
 import com.vdhsn.saff.launcher.search
+import com.vdhsn.saff.launcher.urlOf
 import com.vdhsn.saff.launcher.visibleTabs
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -171,6 +172,7 @@ fun SearchScreen(state: LauncherState, onEvent: (LauncherEvent) -> Unit, loadIco
                                 )
                             }
                         }
+                        is SearchResult.Url -> QueryRow(R.drawable.saffron_ic_web, "Open ${result.url}", inset) { onEvent(LauncherEvent.UrlRequested(result.url)) }
                         is SearchResult.Web -> QueryRow(R.drawable.saffron_ic_web, "Search the web for \"${result.query}\"", inset) { onEvent(LauncherEvent.WebSearchRequested(result.query)) }
                         is SearchResult.Assistant -> QueryRow(R.drawable.saffron_ic_brain, "Ask the assistant: \"${result.query}\"", inset) { ask(result.query) }
                     }
@@ -198,7 +200,10 @@ fun SearchScreen(state: LauncherState, onEvent: (LauncherEvent) -> Unit, loadIco
                         is SearchResult.App -> onEvent(LauncherEvent.AppClicked(first.app.id, boundsOf(first.app.id)))
                         is SearchResult.Action -> onEvent(LauncherEvent.ActionClicked(first.action.id))
                         is SearchResult.Assistant -> ask(first.query)
-                        is SearchResult.Web, null -> onEvent(LauncherEvent.WebSearchRequested(state.query))
+                        is SearchResult.Url -> onEvent(LauncherEvent.UrlRequested(first.url))
+                        is SearchResult.Web -> onEvent(LauncherEvent.WebSearchRequested(state.query))
+                        // Tabs without the URL row still open a URL that nothing matched.
+                        null -> onEvent(urlOf(state.query)?.let(LauncherEvent::UrlRequested) ?: LauncherEvent.WebSearchRequested(state.query))
                     }
                 }),
                 decorationBox = { field ->
@@ -214,6 +219,7 @@ fun SearchScreen(state: LauncherState, onEvent: (LauncherEvent) -> Unit, loadIco
 
 /** A stable, Bundle-safe key per result, so the grid keeps item state and skips unchanged rows as results change. */
 private fun resultKey(result: SearchResult): String = when (result) {
+    is SearchResult.Url -> "url"
     is SearchResult.App -> "app:${result.app.id}"
     is SearchResult.Action -> "action:${result.action.id}"
     is SearchResult.Web -> "web"
@@ -225,6 +231,7 @@ private fun resultType(result: SearchResult): Int = when (result) {
     is SearchResult.Action -> 1
     is SearchResult.Web -> 2
     is SearchResult.Assistant -> 3
+    is SearchResult.Url -> 4
 }
 
 /** A result row that runs [text] as a query: a glyph, then the query line. */
