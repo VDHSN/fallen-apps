@@ -416,6 +416,7 @@ fun describeUsage(recents: Map<AppId, List<Long>>, apps: List<AppEntry>, now: Lo
 fun describeSearch(results: List<SearchResult>) =
     results.take(20).mapNotNull {
         when (it) {
+            is SearchResult.Url -> "URL: ${it.url}"
             is SearchResult.App -> "App: ${it.app.label}"
             is SearchResult.Action -> "Action: ${it.action.label}"
             is SearchResult.Web -> null

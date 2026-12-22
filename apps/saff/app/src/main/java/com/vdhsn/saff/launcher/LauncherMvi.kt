@@ -186,6 +186,7 @@ sealed interface LauncherEvent {
     data class ChatDeleted(val id: Long) : LauncherEvent
     data class ActionClicked(val id: String) : LauncherEvent
     data class WebSearchRequested(val query: String) : LauncherEvent
+    data class UrlRequested(val url: String) : LauncherEvent
     /** A result opened another screen or app, so search closes. */
     data object ResultOpened : LauncherEvent
     data object Resumed : LauncherEvent
@@ -354,7 +355,7 @@ fun reduce(state: LauncherState, event: LauncherEvent): LauncherState = when (ev
     ).let {
         if (event.granted) askDone(it) else ask(it, null, false)
     }
-    is LauncherEvent.WebSearchRequested, LauncherEvent.ModelCheckRequested, LauncherEvent.CatalogRequested, LauncherEvent.WebsiteRequested -> state
+    is LauncherEvent.WebSearchRequested, is LauncherEvent.UrlRequested, LauncherEvent.ModelCheckRequested, LauncherEvent.CatalogRequested, LauncherEvent.WebsiteRequested -> state
     LauncherEvent.EvalRequested -> state.copy(eval = state.eval.copy(running = true))
     is LauncherEvent.EvalFinished -> state.copy(eval = EvalState(false, scoreEval(EVAL_CASES, event.run.calls), wordCount(PROMPT_INSTRUCTIONS), event.run.promptTokens))
     LauncherEvent.SearchSettingsRequested -> state.copy(searchSettingsOpen = true)

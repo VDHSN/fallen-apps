@@ -122,7 +122,35 @@ fun hotBarApps(apps: List<AppEntry>, recents: Map<AppId, List<Long>>, now: Long,
     (if (settings.hotBarMostUsed) mostUsed(apps, recents, now, settings.halfLife).take(HOT_BAR_MAX) else emptyList())
         .ifEmpty { settings.hotBar.mapNotNull { id -> apps.find { it.id == id } } }
 
+/** Endings that make a dotted word a web address; others, such as "notes.txt", stay searches. */
+private val topLevelDomains = setOf("com", "org", "net", "io", "dev", "app", "co", "ai", "edu", "gov", "me", "uk", "us", "ca", "au", "de", "fr", "nl", "es", "it", "jp", "in", "br")
+
+private val webLink = Regex("(?i)https?://[^\\s/?#]+\\S*")
+/** Host, optional port, then optional path, query or fragment; an "@" (an email) is not a host. */
+private val address = Regex("([\\p{L}\\p{N}.-]+)(?::(\\d{1,5}))?(?:[/?#]\\S*)?")
+
+/** The address [query] opens when it is a URL, adding https://, or http:// for local addresses and host:port; null when it is a search. */
+fun urlOf(query: String): String? {
+    val text = query.trim()
+    if (webLink.matches(text)) return text
+    val (host, port) = address.matchEntire(text)?.destructured ?: return null
+    val labels = host.lowercase().split('.')
+    if (labels.any { it.isEmpty() } || port.isNotEmpty() && port.toInt() !in 1..65535) return null
+    val numeric = labels.all { label -> label.all(Char::isDigit) }
+    val local = host.equals("localhost", ignoreCase = true) || numeric && labels.size == 4 && labels.all { it.length <= 3 && it.toInt() <= 255 }
+    val domain = labels.size > 1 && (labels.last() in topLevelDomains || labels.first() == "www")
+    return when {
+        local -> "http://$text"
+        domain -> "https://$text"
+        // A host needs a letter, so a time such as 12:30 stays a search.
+        port.isNotEmpty() && host.any(Char::isLetter) -> "http://$text"
+        else -> null
+    }
+}
+
 sealed interface SearchResult {
+    /** Opens [url], which the query spells. */
+    data class Url(val url: String) : SearchResult
     data class App(val app: AppEntry) : SearchResult
     data class Action(val action: SearchAction) : SearchResult
     data class Web(val query: String) : SearchResult
@@ -179,7 +207,7 @@ private data class Hit(val rank: Int, val usage: Double, val launchedAt: Long, v
 private val byRelevance = compareBy<Hit>({ it.rank }, { -it.usage }, { -it.launchedAt })
 
 /**
- * Results for [query] on [tab]: one list by match quality then recency; All ends with the web row, then the ask-the-assistant row when [assistantAvailable].
+ * Results for [query] on [tab]: one list by match quality then recency; All starts with a row opening the query when it is a URL, and ends with the web row, then the ask-the-assistant row when [assistantAvailable].
  * Result types switched off are left out. A blank query gives on All up to 4 most used apps and 4 actions, then every other app A–Z; on Apps all apps by usage; on Actions all actions.
  */
 fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<SearchAction>, recents: Map<AppId, List<Long>>, now: Long, settings: SearchSettings, assistantAvailable: Boolean = false): List<SearchResult> {
@@ -201,15 +229,18 @@ fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<Se
     val actionHits = if (!showActions) emptyList() else rankedActions(actions, query).map { (rank, action) -> Hit(rank, 0.0, 0L, SearchResult.Action(action)) }
     val web = if (tab == SearchTab.All && webTemplate(settings) != null) listOf(SearchResult.Web(query.trim())) else emptyList()
     val assistant = if (tab == SearchTab.All && assistantAvailable) listOf(SearchResult.Assistant(query.trim())) else emptyList()
-    return (appHits + actionHits).sortedWith(byRelevance).map { it.result } + web + assistant
+    val url = if (tab == SearchTab.All) listOfNotNull(urlOf(query)?.let { SearchResult.Url(it) }) else emptyList()
+    return url + (appHits + actionHits).sortedWith(byRelevance).map { it.result } + web + assistant
 }
 
 /**
- * Column layout order for [results]: a first row of at most [cols] apps (on All only; with a blank query just the leading recent apps), then the actions, the other apps, the web row and the assistant row.
+ * Column layout order for [results]: any leading URL and web rows stay on top, then a first row of at most [cols] apps (on All only; with a blank query just the leading recent apps), then the actions, the other apps, the web row and the assistant row.
  * Apps and Actions tabs keep their order, so apps there all fall in the grid below.
  */
 fun columnsOrder(results: List<SearchResult>, tab: SearchTab, cols: Int, blank: Boolean): List<SearchResult> {
-    val apps = results.filterIsInstance<SearchResult.App>()
-    val head = if (tab != SearchTab.All) 0 else if (blank) results.takeWhile { it is SearchResult.App }.size.coerceAtMost(cols) else cols
-    return apps.take(head) + results.filterIsInstance<SearchResult.Action>() + apps.drop(head) + results.filterIsInstance<SearchResult.Web>() + results.filterIsInstance<SearchResult.Assistant>()
+    val top = results.takeWhile { it is SearchResult.Url || it is SearchResult.Web }
+    val rest = results.drop(top.size)
+    val apps = rest.filterIsInstance<SearchResult.App>()
+    val head = if (tab != SearchTab.All) 0 else if (blank) rest.takeWhile { it is SearchResult.App }.size.coerceAtMost(cols) else cols
+    return top + apps.take(head) + rest.filterIsInstance<SearchResult.Action>() + apps.drop(head) + rest.filterIsInstance<SearchResult.Web>() + rest.filterIsInstance<SearchResult.Assistant>()
 }

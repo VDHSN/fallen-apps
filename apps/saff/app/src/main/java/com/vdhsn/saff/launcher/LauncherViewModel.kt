@@ -194,9 +194,8 @@ class LauncherViewModel(
                 if (before.settings.hotBar != state.settings.hotBar) searchSettings.save(state.settings)
             }
             LauncherEvent.OpenAppsSearch -> hints.markAllAppsOpened()
-            is LauncherEvent.WebSearchRequested -> webSearchUrl(state.settings, event.query)?.let {
-                if (systemApps.openUrl(it)) send(LauncherEvent.ResultOpened) else send(LauncherEvent.ActionFailed("No browser found"))
-            }
+            is LauncherEvent.WebSearchRequested -> webSearchUrl(state.settings, event.query)?.let(::openResult)
+            is LauncherEvent.UrlRequested -> openResult(event.url)
             LauncherEvent.ClockClicked -> if (!systemApps.openClock()) send(LauncherEvent.ActionFailed("No clock app found"))
             LauncherEvent.WallpaperPickerRequested -> if (!systemApps.openWallpaperPicker()) send(LauncherEvent.ActionFailed("No wallpaper app found"))
             LauncherEvent.DateClicked -> if (!systemApps.openCalendar()) send(LauncherEvent.ActionFailed("No calendar app found"))
@@ -322,6 +321,8 @@ class LauncherViewModel(
             if (event != LauncherEvent.HistoryWiped) saveChat(before.chat)
         }
     }
+
+    private fun openResult(url: String) = send(if (systemApps.openUrl(url)) LauncherEvent.ResultOpened else LauncherEvent.ActionFailed("No browser found"))
 
     private fun saveChat(chat: ChatState) = _state.value.settings.let { settings ->
         savedChat(chat)?.takeIf { shouldSave(it.messages, settings) }?.let { saved -> launchSave { history.save(saved, settings.historyLimit.max) } }
