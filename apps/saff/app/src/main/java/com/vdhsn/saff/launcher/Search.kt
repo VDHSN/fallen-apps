@@ -104,6 +104,15 @@ enum class HalfLife(val label: String, val days: Long) { ThreeDays("3 days", 3),
 /** How many launch times are kept per app. */
 const val LAUNCH_HISTORY = 100
 
+/** How many search queries keep the app picked for them. */
+private const val SEARCH_PICKS = 100
+
+/** [picks], oldest first, with [id] as the app now picked for [query], keeping the latest [SEARCH_PICKS]; a blank query is not kept. */
+fun withPick(picks: Map<String, AppId>, query: String, id: AppId): Map<String, AppId> {
+    val needle = fold(query.trim())
+    return if (needle.isEmpty()) picks else (picks - needle + (needle to id)).entries.toList().takeLast(SEARCH_PICKS).associate { it.key to it.value }
+}
+
 /** The usage score of an app launched at [times]: each launch counts 1, halved for every [halfLife] since. */
 fun score(times: List<Long>, now: Long, halfLife: HalfLife) = times.sumOf { 0.5.pow((now - it).toDouble() / (halfLife.days * 86_400_000L)) }
 
@@ -215,10 +224,11 @@ private val byRelevance = compareBy<Hit>({ it.rank }, { -it.usage }, { -it.launc
 
 /**
  * Results for [query] on [tab]: one list by match quality then recency; All starts with a row opening the query when it is a URL, and ends with the web row, then the ask-the-assistant row when [assistantAvailable].
- * A query of two or more words puts the web row first instead, unless every word starts a word of some app's label or the query starts an action.
+ * The app last opened from this query ([picks], by folded query) comes before every other match.
+ * Else a query of two or more words puts the web row first instead, unless every word starts a word of some app's label or the query starts an action.
  * Result types switched off are left out. A blank query gives on All up to 4 most used apps and 4 actions, then every other app A–Z; on Apps all apps by usage; on Actions all actions.
  */
-fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<SearchAction>, recents: Map<AppId, List<Long>>, now: Long, settings: SearchSettings, assistantAvailable: Boolean = false): List<SearchResult> {
+fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<SearchAction>, recents: Map<AppId, List<Long>>, now: Long, settings: SearchSettings, assistantAvailable: Boolean = false, picks: Map<String, AppId> = emptyMap()): List<SearchResult> {
     val needle = fold(query.trim())
     val showApps = tab != SearchTab.Actions && settings.apps
     val showActions = tab != SearchTab.Apps && settings.actions
@@ -238,9 +248,9 @@ fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<Se
     val web = if (tab == SearchTab.All && webTemplate(settings) != null) listOf(SearchResult.Web(query.trim())) else emptyList()
     val assistant = if (tab == SearchTab.All && assistantAvailable) listOf(SearchResult.Assistant(query.trim())) else emptyList()
     val url = if (tab == SearchTab.All) listOfNotNull(urlOf(query)?.let { SearchResult.Url(it) }) else emptyList()
-    val hits = (appHits + actionHits).sortedWith(byRelevance).map { it.result }
-    val webFirst = needle.split(spaces).size > 1 && !(showApps && apps.any { it.wordsFit(needle) }) && !(showActions && actions.any { starts(needle, it) })
-    return url + (if (webFirst) web + hits else hits + web) + assistant
+    val (picked, others) = (appHits + actionHits).sortedWith(byRelevance).map { it.result }.partition { it is SearchResult.App && it.app.id == picks[needle] }
+    val webFirst = picked.isEmpty() && needle.split(spaces).size > 1 && !(showApps && apps.any { it.wordsFit(needle) }) && !(showActions && actions.any { starts(needle, it) })
+    return url + picked + (if (webFirst) web + others else others + web) + assistant
 }
 
 /**

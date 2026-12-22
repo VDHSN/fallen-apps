@@ -37,6 +37,10 @@ fun Dialogs(state: LauncherState, onEvent: (LauncherEvent) -> Unit, loadIcon: su
             "Wipe history?", "Wipe", { onEvent(LauncherEvent.HistoryWiped) }, { onEvent(LauncherEvent.DialogDismissed) },
             dismissText = "Cancel", confirmVariant = SButtonVariant.Danger,
         ) { SText("All saved chats and the current chat will be deleted.", color = Saffron.colors.textSecondary) }
+        Dialog.ConfirmClearSearchMemory -> SDialog(
+            "Clear search memory?", "Clear", { onEvent(LauncherEvent.SearchMemoryCleared) }, { onEvent(LauncherEvent.DialogDismissed) },
+            dismissText = "Cancel", confirmVariant = SButtonVariant.Danger,
+        ) { SText("Recent launches and the apps remembered for your searches will be forgotten.", color = Saffron.colors.textSecondary) }
         is Dialog.DrawerAppMenu -> MenuDialog(
             buildList {
                 add("Remove from drawer" to DrawerAppsEvent.Remove(dialog.drawerId, dialog.app))

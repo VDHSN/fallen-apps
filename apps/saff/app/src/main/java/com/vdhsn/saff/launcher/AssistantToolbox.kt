@@ -124,7 +124,7 @@ class AssistantToolbox(private val app: SaffApp) {
 
     /** Lists what the launcher search finds; with [run] and an action on top, runs that action first (setting `on` when the query says on or off, else toggling) and gives its outcome before the other results. */
     suspend fun search(query: String, tab: String, run: Boolean = false): String {
-        val results = search(query, enumNamed<SearchTab>(tab) ?: SearchTab.All, app.apps.cached(), availableActions(app.actions.deviceState().first(), withInput = true), app.searchSettings.recents(), app.clock.nowMillis(), app.searchSettings.settings())
+        val results = search(query, enumNamed<SearchTab>(tab) ?: SearchTab.All, app.apps.cached(), availableActions(app.actions.deviceState().first(), withInput = true), app.searchSettings.recents(), app.clock.nowMillis(), app.searchSettings.settings(), picks = app.searchSettings.picks())
         // The rows above the best match only open the browser.
         val first = results.firstOrNull { it !is SearchResult.Url && it !is SearchResult.Web }
         val top = (first as? SearchResult.Action)?.action?.takeIf { run }

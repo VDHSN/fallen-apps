@@ -26,6 +26,8 @@ data class LauncherState(
     val recents: Map<AppId, List<Long>> = emptyMap(),
     /** The time (epoch ms) [recents] are ranked at; moves on when they change. */
     val recentsAt: Long = 0,
+    /** The app last opened from each folded search query. */
+    val picks: Map<String, AppId> = emptyMap(),
     /** The microphone is listening; partial text fills [query] and [voiceLevel] is its loudness, 0..1. */
     val listening: Boolean = false,
     val voiceLevel: Float = 0f,
@@ -103,6 +105,7 @@ sealed interface Dialog {
     data class NewDrawer(val app: AppId?) : Dialog
     data class ConfirmDelete(val id: Long) : Dialog
     data object ConfirmWipeHistory : Dialog
+    data object ConfirmClearSearchMemory : Dialog
     data class DrawerAppMenu(val drawerId: Long, val app: AppId) : Dialog
     data class AppMenu(val app: AppId) : Dialog
     data class ChooseDrawer(val app: AppId) : Dialog
@@ -212,8 +215,9 @@ sealed interface LauncherEvent {
     data class SearchSettingsChanged(val settings: SearchSettings) : LauncherEvent
     /** The stored settings changed elsewhere, e.g. by the assistant; nothing to store. */
     data class SearchSettingsLoaded(val settings: SearchSettings) : LauncherEvent
-    data class RecentsChanged(val recents: Map<AppId, List<Long>>, val at: Long) : LauncherEvent
-    data object RecentsCleared : LauncherEvent
+    data class RecentsChanged(val recents: Map<AppId, List<Long>>, val at: Long, val picks: Map<String, AppId>) : LauncherEvent
+    /** Recent launches and remembered picks are forgotten. */
+    data object SearchMemoryCleared : LauncherEvent
     /** The bar's mic was tapped. */
     data class MicClicked(val now: Long = 0) : LauncherEvent
     data class VoiceHeard(val voice: VoiceEvent) : LauncherEvent
@@ -367,8 +371,8 @@ fun reduce(state: LauncherState, event: LauncherEvent): LauncherState = when (ev
     LauncherEvent.WalkthroughFinished -> state.copy(walkthroughPage = null, settings = state.settings.copy(walkthroughSeen = true))
     is LauncherEvent.SearchSettingsChanged -> withSettings(state, event.settings)
     is LauncherEvent.SearchSettingsLoaded -> withSettings(state, event.settings)
-    is LauncherEvent.RecentsChanged -> state.copy(recents = event.recents, recentsAt = event.at)
-    LauncherEvent.RecentsCleared -> state.copy(recents = emptyMap())
+    is LauncherEvent.RecentsChanged -> state.copy(recents = event.recents, recentsAt = event.at, picks = event.picks)
+    LauncherEvent.SearchMemoryCleared -> state.copy(dialog = null, recents = emptyMap(), picks = emptyMap())
     // An action that needs input hands over to the assistant, with its label ready to be completed.
     is LauncherEvent.ActionClicked -> SEARCH_ACTIONS.find { it.id == event.id && needsInput(it) }?.let { state.copy(searchTab = SearchTab.Assistant, query = "${it.label}: ", viewed = null) } ?: state
     LauncherEvent.ResultOpened -> closeSearch(state)

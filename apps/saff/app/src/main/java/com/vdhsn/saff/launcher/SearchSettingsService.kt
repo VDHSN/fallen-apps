@@ -21,11 +21,16 @@ interface SearchSettingsService {
     fun changes(): Flow<SearchSettings>
     /** Each app's latest launch times, oldest first. */
     fun recents(): Map<AppId, List<Long>>
-    /** Emits the stored [recents] whenever they change, whoever changed them. */
+    /** Emits the stored [recents] whenever they or the [picks] change, whoever changed them. */
     fun recentsChanges(): Flow<Map<AppId, List<Long>>>
     /** Counts [id] as launched at [now]. */
     fun recordLaunch(id: AppId, now: Long)
-    fun clearRecents()
+    /** The app last opened from each folded search query, oldest first. */
+    fun picks(): Map<String, AppId>
+    /** Remembers [id] as the app picked for [query]. */
+    fun recordPick(query: String, id: AppId)
+    /** Forgets the [recents] and the [picks]. */
+    fun clearSearchMemory()
 }
 
 class PrefsSearchSettingsService(context: Context) : SearchSettingsService {
@@ -47,13 +52,13 @@ class PrefsSearchSettingsService(context: Context) : SearchSettingsService {
 
     // Read when collected, not when notified, so a stale value can't overwrite a newer save; recents writes are ignored.
     override fun changes() = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key != RECENTS) trySend(Unit) }
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key != RECENTS && key != PICKS) trySend(Unit) }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate().map { settings() }.distinctUntilChanged()
 
     override fun recentsChanges() = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == RECENTS) trySend(Unit) }
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == RECENTS || key == PICKS) trySend(Unit) }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate().map { recents() }
@@ -85,7 +90,17 @@ class PrefsSearchSettingsService(context: Context) : SearchSettingsService {
         prefs.edit().putStringSet(RECENTS, all.map { (app, times) -> "${app.component.flattenToString()}|${app.userSerial}|${times.joinToString(",")}" }.toSet()).apply()
     }
 
-    override fun clearRecents() = prefs.edit().remove(RECENTS).apply()
+    // One "component|userSerial|query" line per query, oldest first; the query is last as it may hold a "|".
+    override fun picks() = prefs.getString(PICKS, "").orEmpty().lines().mapNotNull { line ->
+        val parts = line.split('|', limit = 3)
+        parts.getOrNull(2)?.let { query -> parseAppId(line)?.let { query to it } }
+    }.toMap()
+
+    override fun recordPick(query: String, id: AppId) = prefs.edit()
+        .putString(PICKS, withPick(picks(), query, id).entries.joinToString("\n") { (q, app) -> "${app.component.flattenToString()}|${app.userSerial}|$q" })
+        .apply()
+
+    override fun clearSearchMemory() = prefs.edit().remove(RECENTS).remove(PICKS).apply()
 
     // "component|userSerial"; malformed entries are dropped.
     private fun parseAppId(entry: String): AppId? {
@@ -95,7 +110,10 @@ class PrefsSearchSettingsService(context: Context) : SearchSettingsService {
         return if (component == null || serial == null) null else AppId(component, serial)
     }
 
-    private companion object { const val RECENTS = "recents" }
+    private companion object {
+        const val RECENTS = "recents"
+        const val PICKS = "search_picks"
+    }
 
     private inline fun <reified E : Enum<E>> SharedPreferences.enum(key: String, default: E) =
         enumValues<E>().find { it.name == getString(key, null) } ?: default
