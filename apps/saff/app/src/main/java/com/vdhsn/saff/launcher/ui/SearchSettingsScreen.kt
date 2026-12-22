@@ -47,7 +47,7 @@ import com.vdhsn.saff.launcher.permissionLabel
 import com.vdhsn.saff.launcher.calendarsEnabled
 import com.vdhsn.saff.launcher.toggledCalendars
 import com.vdhsn.saff.launcher.rawCountsText
-import com.vdhsn.saff.launcher.describeCall
+import com.vdhsn.saff.launcher.describeReply
 
 /** Full-screen search preferences, built only from design system components. */
 @Composable
@@ -169,10 +169,12 @@ fun SearchSettingsScreen(state: LauncherState, onEvent: (LauncherEvent) -> Unit)
                         SButton(if (state.eval.running) "Running eval\u2026" else "Run assistant eval", { onEvent(LauncherEvent.EvalRequested) }, variant = SButtonVariant.Ghost, enabled = !state.eval.running)
                         if (state.eval.results.isNotEmpty()) {
                             SText("Passed ${state.eval.results.count { it.passed }} of ${state.eval.results.size}; system prompt ${state.eval.promptWords} words, ${state.eval.promptTokens} tokens with tools", style = Saffron.typography.label)
-                            state.eval.results.forEach {
-                                SSettingRow(it.case.request, SSettingControl.Value(if (it.passed) "Pass" else "Fail", null))
-                                SText(describeCall(it.call), style = Saffron.typography.caption, color = Saffron.colors.textSecondary)
+                            state.eval.results.filterNot { it.passed }.forEach {
+                                SSettingRow(it.case.request, SSettingControl.Value("Fail", null))
+                                SText(describeReply(it.reply), style = Saffron.typography.caption, color = Saffron.colors.textSecondary)
                             }
+                            SButton("Copy eval results", { onEvent(LauncherEvent.EvalExportRequested(false)) }, variant = SButtonVariant.Ghost)
+                            SButton("Save eval results to Downloads", { onEvent(LauncherEvent.EvalExportRequested(true)) }, variant = SButtonVariant.Ghost)
                         }
                     }
                 }

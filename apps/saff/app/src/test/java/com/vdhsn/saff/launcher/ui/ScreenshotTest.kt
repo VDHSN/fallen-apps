@@ -27,6 +27,7 @@ import com.vdhsn.saff.launcher.SearchSettings
 import com.vdhsn.saff.launcher.SearchTab
 import com.vdhsn.saff.launcher.ChatState
 import com.vdhsn.saff.launcher.EVAL_CASES
+import com.vdhsn.saff.launcher.EvalReply
 import com.vdhsn.saff.launcher.EvalState
 import com.vdhsn.saff.launcher.Turn
 import com.vdhsn.saff.launcher.scoreEval
@@ -152,7 +153,7 @@ class ScreenshotTest {
             call("deviceAction", "request" to "music", "args" to "{\"command\":\"pause\"}"), call("openApp", "app" to "Spotify"), call("openWebSearch", "query" to "who won the game last night"),
             call("searchTools", "query" to "timer"), call("searchTools", "query" to "events"), call("searchTools", "query" to "drawer"),
         )
-        SaffronTheme { SearchSettingsScreen(devSettings(AssistantBackend.Prompt).copy(eval = EvalState(false, scoreEval(EVAL_CASES, calls), 410, 1650)), {}) }
+        SaffronTheme { SearchSettingsScreen(devSettings(AssistantBackend.Prompt).copy(eval = EvalState(false, scoreEval(EVAL_CASES, calls.map { EvalReply(it, if (it == null) "Who is mom? Please give me a number." else "") }), 410, 1650)), {}) }
     }
 
     @Test @Config(qualifiers = "w411dp-h1300dp-xxhdpi") fun calendarsGranted() = capture("calendars", scrollTo = "Developer") {

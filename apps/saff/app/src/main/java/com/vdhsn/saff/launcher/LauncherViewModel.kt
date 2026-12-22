@@ -42,6 +42,7 @@ class LauncherViewModel(
     private val history: ChatHistoryService,
     private val catalog: CatalogService,
     private val eval: EvalService,
+    private val evalExport: EvalExportService,
     private val images: ImageService,
     private val calendar: CalendarService,
     wallpaper: WallpaperService,
@@ -228,7 +229,7 @@ class LauncherViewModel(
                 // A release means nothing to a control that does not wait for one, so it is not an error there.
                 action.onControl(event.key, event.value, before.device).fold({ if (!actions.perform(it)) send(LauncherEvent.ActionFailed("Couldn't run ${action.label}")) }, { if (event.value != ControlValue.Release) send(LauncherEvent.ActionFailed(it.message.orEmpty())) })
             }
-            is LauncherEvent.ActionFailed -> viewModelScope.launch { delay(3000); send(LauncherEvent.MessageCleared) }
+            is LauncherEvent.ActionFailed, is LauncherEvent.EvalExported -> viewModelScope.launch { delay(3000); send(LauncherEvent.MessageCleared) }
             LauncherEvent.SaveFailed, LauncherEvent.SettingsLabelSaveFailed -> {
                 // Show what is actually stored, undoing optimistic changes.
                 launchIo { drawers.current()?.let { send(LauncherEvent.DrawersLoaded(it)) } }
@@ -271,6 +272,12 @@ class LauncherViewModel(
             }
             LauncherEvent.CatalogRequested -> catalog.open()
             LauncherEvent.EvalRequested -> if (!before.eval.running) viewModelScope.launch { send(LauncherEvent.EvalFinished(eval.run(EVAL_CASES.map { it.request }))) }
+            is LauncherEvent.EvalExportRequested -> launchIo {
+                val now = clock.nowMillis()
+                val json = evalJson(before.eval, now)
+                val worked = if (event.toFile) evalExport.save(evalFileName(now), json) else evalExport.copy(json)
+                send(LauncherEvent.EvalExported(event.toFile, worked))
+            }
             LauncherEvent.WebsiteRequested -> if (!systemApps.openUrl(WEBSITE_URL)) send(LauncherEvent.ActionFailed("No browser found"))
             LauncherEvent.SearchSettingsRequested -> {
                 if (state.chat.model == ModelStatus.Unavailable) checkModel()
