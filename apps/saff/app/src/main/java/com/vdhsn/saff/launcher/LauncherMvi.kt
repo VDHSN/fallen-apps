@@ -209,6 +209,8 @@ sealed interface LauncherEvent {
     data class EvalFinished(val run: EvalRun) : LauncherEvent
     /** Dev mode: share the last eval run, copied to the clipboard or saved to Downloads. */
     data class EvalExportRequested(val toFile: Boolean) : LauncherEvent
+    /** The eval was copied or saved ([toFile]), or [worked] is false when that failed; a brief notice says which. */
+    data class EvalExported(val toFile: Boolean, val worked: Boolean) : LauncherEvent
     data object WebsiteRequested : LauncherEvent
     data class SearchSettingsChanged(val settings: SearchSettings) : LauncherEvent
     /** The stored settings changed elsewhere, e.g. by the assistant; nothing to store. */
@@ -478,6 +480,7 @@ fun reduce(state: LauncherState, event: LauncherEvent): LauncherState = when (ev
     LauncherEvent.SettingsLabelSaveFailed -> state.copy(message = "Couldn't save changes", settingsResync = true)
     LauncherEvent.ClockClicked, LauncherEvent.DateClicked, LauncherEvent.WallpaperPickerRequested -> state
     is LauncherEvent.ActionFailed -> state.copy(message = event.message)
+    is LauncherEvent.EvalExported -> state.copy(message = evalExportMessage(event.toFile, event.worked))
     LauncherEvent.MessageCleared -> state.copy(message = null)
     is LauncherEvent.LabelRejected ->
         state.copy(dialog = event.dialog, input = event.label, inputTruncated = false, rejectedLabel = event.label)
