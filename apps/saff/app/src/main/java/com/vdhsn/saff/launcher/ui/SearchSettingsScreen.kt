@@ -100,7 +100,7 @@ fun SearchSettingsScreen(state: LauncherState, onEvent: (LauncherEvent) -> Unit)
                 SText("Recent launches count half as much after", style = Saffron.typography.caption, color = Saffron.colors.textSecondary)
                 val halfLives = HalfLife.entries
                 SSegmentedControl(halfLives.map { it.label }, halfLives.indexOf(s.halfLife), { change(s.copy(halfLife = halfLives[it])) })
-                SButton("Clear recent apps", { onEvent(LauncherEvent.RecentsCleared) }, variant = SButtonVariant.Ghost, enabled = state.recents.isNotEmpty())
+                SButton("Clear search memory", { onEvent(LauncherEvent.ShowDialog(Dialog.ConfirmClearSearchMemory)) }, variant = SButtonVariant.Danger, enabled = state.recents.isNotEmpty() || state.picks.isNotEmpty())
             }
             SCard {
                 SSectionHeader("Hot bar")

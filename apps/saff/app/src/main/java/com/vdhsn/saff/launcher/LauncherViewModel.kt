@@ -49,7 +49,7 @@ class LauncherViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(initialState(initialCollator))
     private fun initialState(collator: Collator): LauncherState {
-        val initial = LauncherState(collator, settings = searchSettings.settings(), recents = searchSettings.recents(), recentsAt = clock.nowMillis(), voiceAvailable = voice.available())
+        val initial = LauncherState(collator, settings = searchSettings.settings(), recents = searchSettings.recents(), recentsAt = clock.nowMillis(), picks = searchSettings.picks(), voiceAvailable = voice.available())
         return if (initial.settings.walkthroughSeen) initial else reduce(initial, LauncherEvent.WalkthroughStarted)
     }
     /** [state] without the clock and mic loudness, which change often and are read by the few composables that show them. */
@@ -95,7 +95,7 @@ class LauncherViewModel(
         }
         launchIo { images.sweep() }
         viewModelScope.launch { searchSettings.changes().collect { send(LauncherEvent.SearchSettingsLoaded(it)) } }
-        viewModelScope.launch { searchSettings.recentsChanges().collect { send(LauncherEvent.RecentsChanged(it, clock.nowMillis())) } }
+        viewModelScope.launch { searchSettings.recentsChanges().collect { send(LauncherEvent.RecentsChanged(it, clock.nowMillis(), searchSettings.picks())) } }
         viewModelScope.launch { assistant.confirmations().collect { send(LauncherEvent.Chat(ChatEvent.ConfirmRequested(it))) } }
         send(LauncherEvent.AllAppsSeenLoaded(hints.allAppsOpened()))
         viewModelScope.launch { whileVisible { clock.ticks() }.collect { send(LauncherEvent.Tick(it)) } }
@@ -134,6 +134,8 @@ class LauncherViewModel(
         persist(event, before, state)
         if (event is LauncherEvent.AppClicked) {
             if (apps.launch(event.id, event.bounds)) {
+                // Read before the launch closes search and clears the query.
+                if (state.searchOpen) searchSettings.recordPick(state.query, event.id)
                 send(LauncherEvent.LaunchSucceeded)
                 searchSettings.recordLaunch(event.id, clock.nowMillis())
             } else {
@@ -222,7 +224,7 @@ class LauncherViewModel(
                 canRelease(state.chat, chatJob?.isActive == true, downloadJob?.isActive == true) -> assistant.close()
             }
             LauncherEvent.Resumed -> graceJob?.cancel()
-            LauncherEvent.RecentsCleared -> searchSettings.clearRecents()
+            LauncherEvent.SearchMemoryCleared -> searchSettings.clearSearchMemory()
             is LauncherEvent.ControlChanged -> SEARCH_ACTIONS.find { it.id == event.actionId }?.let { action ->
                 // A release means nothing to a control that does not wait for one, so it is not an error there.
                 action.onControl(event.key, event.value, before.device).fold({ if (!actions.perform(it)) send(LauncherEvent.ActionFailed("Couldn't run ${action.label}")) }, { if (event.value != ControlValue.Release) send(LauncherEvent.ActionFailed(it.message.orEmpty())) })
