@@ -177,13 +177,20 @@ private const val SUGGESTIONS = 4
 
 private val stopWords = setOf("to", "the", "a", "an", "my", "me", "of", "for")
 
+/** The words of the folded [needle] that say something; all of it when none do. */
+private fun queryWords(needle: String) = needle.split(nonWord).filter { it.isNotEmpty() && it !in stopWords }.ifEmpty { listOf(needle) }
+
+private val spaces = Regex("\\s+")
+
+/** The query starts [action]: its first meaningful word starts a word of the label or a keyword. */
+private fun starts(needle: String, action: SearchAction) = queryWords(needle).first().let { word -> (listOf(action.label) + action.keywords).any { (matchRank(it, word) ?: 3) < 3 } }
+
 /**
  * The [actions] whose label or keywords match any word of [query] (short stop words ignored), best first: more matched words, then the better [matchRank].
  * The returned rank is the best word's [matchRank].
  */
 fun rankedActions(actions: List<SearchAction>, query: String): List<Pair<Int, SearchAction>> {
-    val needle = fold(query.trim())
-    val words = needle.split(nonWord).filter { it.isNotEmpty() && it !in stopWords }.ifEmpty { listOf(needle) }
+    val words = queryWords(fold(query.trim()))
     return actions.mapNotNull { action ->
         val ranks = words.mapNotNull { word -> (listOf(action.label) + action.keywords).mapNotNull { matchRank(it, word) }.minOrNull() }
         if (ranks.isEmpty()) null else Triple(action, ranks.size, ranks)
@@ -208,6 +215,7 @@ private val byRelevance = compareBy<Hit>({ it.rank }, { -it.usage }, { -it.launc
 
 /**
  * Results for [query] on [tab]: one list by match quality then recency; All starts with a row opening the query when it is a URL, and ends with the web row, then the ask-the-assistant row when [assistantAvailable].
+ * A query of two or more words puts the web row first instead, unless every word starts a word of some app's label or the query starts an action.
  * Result types switched off are left out. A blank query gives on All up to 4 most used apps and 4 actions, then every other app A–Z; on Apps all apps by usage; on Actions all actions.
  */
 fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<SearchAction>, recents: Map<AppId, List<Long>>, now: Long, settings: SearchSettings, assistantAvailable: Boolean = false): List<SearchResult> {
@@ -230,7 +238,9 @@ fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<Se
     val web = if (tab == SearchTab.All && webTemplate(settings) != null) listOf(SearchResult.Web(query.trim())) else emptyList()
     val assistant = if (tab == SearchTab.All && assistantAvailable) listOf(SearchResult.Assistant(query.trim())) else emptyList()
     val url = if (tab == SearchTab.All) listOfNotNull(urlOf(query)?.let { SearchResult.Url(it) }) else emptyList()
-    return url + (appHits + actionHits).sortedWith(byRelevance).map { it.result } + web + assistant
+    val hits = (appHits + actionHits).sortedWith(byRelevance).map { it.result }
+    val webFirst = needle.split(spaces).size > 1 && !(showApps && apps.any { it.wordsFit(needle) }) && !(showActions && actions.any { starts(needle, it) })
+    return url + (if (webFirst) web + hits else hits + web) + assistant
 }
 
 /**
