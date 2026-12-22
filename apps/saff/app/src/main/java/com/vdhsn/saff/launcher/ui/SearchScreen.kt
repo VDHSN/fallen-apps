@@ -118,6 +118,11 @@ fun SearchScreen(state: LauncherState, onEvent: (LauncherEvent) -> Unit, loadIco
         val cols = maxOf(1, ((maxWidth - edge * 2) / Saffron.sizes.gridCellWidth).toInt())
         // Rows without an icon start and end where the app icons do.
         val inset = if (columns) iconInset(maxWidth - edge * 2, cols) else Saffron.spacing.xl
+        val blank = state.query.isBlank()
+        // The results as displayed; Enter picks the first of these.
+        val ordered = remember(results, columns, state.searchTab, cols, blank) {
+            (if (columns) columnsOrder(results, state.searchTab, cols, blank) else results).distinctBy(::resultKey)
+        }
         Column(Modifier.fillMaxSize().imePadding().graphicsLayer { alpha = t; clip = t < 1f }.padding(top = Saffron.sizes.searchBarHeight + Saffron.spacing.xl)) {
             Row(Modifier.padding(horizontal = Saffron.spacing.xl, vertical = Saffron.spacing.sm), Arrangement.spacedBy(Saffron.spacing.xs)) {
                 visibleTabs(state.assistantAvailable).forEach { tab ->
@@ -126,10 +131,6 @@ fun SearchScreen(state: LauncherState, onEvent: (LauncherEvent) -> Unit, loadIco
             }
             if (chatTab) state.chat.image?.let { Row(Modifier.padding(horizontal = Saffron.spacing.xl)) { SAttachmentChip("Photo", { onEvent(LauncherEvent.Chat(ChatEvent.Detach)) }) } }
             val grid = rememberLazyGridState()
-            val blank = state.query.isBlank()
-            val ordered = remember(results, columns, state.searchTab, cols, blank) {
-                (if (columns) columnsOrder(results, state.searchTab, cols, blank) else results).distinctBy(::resultKey)
-            }
             // Apps sit as far below the pills as actions do; only the first row of apps gets the gap.
             val firstApp = ordered.indexOfFirst { it is SearchResult.App }
             if (state.searchTab == SearchTab.Assistant) {
@@ -193,7 +194,7 @@ fun SearchScreen(state: LauncherState, onEvent: (LauncherEvent) -> Unit, loadIco
                 keyboardActions = KeyboardActions(onGo = {
                     if (state.query.isBlank() && !(state.searchTab == SearchTab.Assistant && state.chat.image != null)) return@KeyboardActions
                     if (state.searchTab == SearchTab.Assistant) return@KeyboardActions onEvent(LauncherEvent.Chat(ChatEvent.Submit(state.query)))
-                    when (val first = results.firstOrNull()) {
+                    when (val first = ordered.firstOrNull()) {
                         is SearchResult.App -> onEvent(LauncherEvent.AppClicked(first.app.id, boundsOf(first.app.id)))
                         is SearchResult.Action -> onEvent(LauncherEvent.ActionClicked(first.action.id))
                         is SearchResult.Assistant -> ask(first.query)
