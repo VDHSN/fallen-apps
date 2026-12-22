@@ -31,12 +31,13 @@ One search, always one tap away on the home screen, for apps, quick device actio
 - **Before typing,** it shows up to 4 **recent apps** and 4 **suggested actions**, each limited by the current tab.
 - **While typing,** results update on every keystroke.
   - **Ranking** is a setting:
-    - **Mixed by relevance** (the default) is one list ranked by match quality and then recency. Match quality runs from exact, to prefix, to word start, to substring.
+    - **Mixed by relevance** (the default) is one list ranked by match quality and then usage. Match quality runs from exact, to prefix, to word start, to words or initials, to substring. The app last opened from the same query comes first.
     - **Grouped by type** shows apps, then actions, then the web row.
-  - **Apps** use the existing matcher, which ignores accents, matches labels and matches the start of package-name segments.
+  - **Apps** use the existing matcher, which ignores accents, matches labels (also by partial words in any order and by initials) and matches the start of package-name segments.
   - **Actions** match on their name and keywords. For example "torch", "light" and "flash" all find Flashlight.
-  - **Web row:** "Search the web for "…"" is always last in All. It isn't shown in the Apps or Actions tabs.
-- **Enter** launches the first result. If nothing matches, it searches the web.
+  - **Web row:** "Search the web for "…"" is last in All, except that a query of two or more words that fits no app or action puts it first. It isn't shown in the Apps or Actions tabs.
+  - **URL row:** a query that is a URL shows "Open <url>" at the very top of All. Nothing opens until Enter or a tap.
+- **Enter** launches the first result as displayed. If nothing matches, it opens a URL query, else searches the web.
 - **Back** closes the search screen and clears the query. **Home** does the same.
 - The **All apps top search bar is removed.** All apps becomes a plain grid, so there's only one search.
 
@@ -77,7 +78,7 @@ A full-screen page, styled like the drawer Settings page.
 - **Result types:** separate switches for Apps, Actions and Web.
 - **Ranking:** Mixed by relevance (default) or Grouped by type.
 - **Default tab:** All (default), Apps or Actions.
-- **Recents:** a switch to track recent apps, plus "Clear recent apps".
+- **Recents:** a switch to track recent apps, plus "Clear search memory" (recent launches and remembered picks).
 - **Permissions:** one section that lists every optional permission with its status and a single **"Grant permissions"** button that walks through them in order:
   - Modify system settings (brightness, auto-rotate, screen timeout, touch vibration);
   - Do Not Disturb access;
