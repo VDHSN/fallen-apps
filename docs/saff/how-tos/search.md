@@ -13,7 +13,7 @@ Swipe down on the results to close search.
 
 ## Tabs
 
-- **All**: apps, actions, then a web row.
+- **All**: apps and actions, then a web row. A [URL](#open-a-url) or a [query of several words](#web) can put another row first.
 - **Apps**: only apps.
 - **Actions**: only device actions.
 - **Assistant**: shown only when the [assistant](assistant) is available. It lists your saved chats until you start one.
@@ -22,7 +22,7 @@ Swipe down on the results to close search.
 
 ## Apps
 
-Results are ranked by how well the name matches, then by how much you use the app: every launch counts, and recent launches count more than old ones. With an empty query, **All** shows your four most used apps, four actions, then the rest of your apps A to Z. **Apps** sorts by use.
+Results are ranked by how well the name matches: the exact name, the start of the name, the start of a word, then words or initials, then any other part of the name. Initials and several partial words work, so `gm` finds Google Maps, `yt` finds YouTube and `mu yo` finds YouTube Music. Spelling mistakes are not corrected. The app you last opened from the same search comes first. Saffron remembers this for your latest 100 searches. Among equal matches, order goes by how much you use the app: every launch counts, and recent launches count more than old ones. With an empty query, **All** shows your four most used apps, four actions, then the rest of your apps A to Z. **Apps** sorts by use.
 
 Tap an app to open it. Long-press an app for **New drawer with this app**, **Add to drawer…**, **App info** or **Uninstall**. Uninstall is hidden for system apps. If you cancel it or it fails, a short message says so (work-profile apps show no message).
 
@@ -51,7 +51,23 @@ Some actions show their controls in the result row, so you can change them witho
 
 ## Web
 
-The last row in **All** reads **Search the web for "..."**. It opens your browser with your chosen search engine. Pressing Go runs the first result: an app opens, an action runs, or the web row searches.
+The last row in **All** reads **Search the web for "..."**. It opens your browser with your chosen search engine.
+
+When you type two or more words, the web row moves to the top, unless every word starts a word of an app's name (`play store`, in any order) or the first meaningful word starts an action's name or keyword (`navigate to home`). An app you remembered for that search also stays on top.
+
+Pressing Go runs the first result shown: an app opens, an action runs, or the web row searches.
+
+## Open a URL
+
+Type a web address and the first row in **All** reads **Open ...**. Tap it or press Go to open it in your default browser. Nothing opens while you type. On **Apps** and **Actions**, Go opens the address when nothing matches.
+
+These count as addresses, as a single word without spaces:
+
+- A link starting with `http://` or `https://`, or a name starting with `www.`.
+- A name ending in `.com`, `.org`, `.net`, `.io`, `.dev`, `.app`, `.co`, `.ai`, `.edu`, `.gov`, `.me`, `.uk`, `.us`, `.ca`, `.au`, `.de`, `.fr`, `.nl`, `.es`, `.it`, `.jp`, `.in` or `.br`, with an optional port and path.
+- An IPv4 address such as `192.168.0.1`, `localhost`, or a name with a port such as `nas:8080`.
+
+Without `http://` or `https://`, Saffron adds `https://`, or `http://` for IP addresses, `localhost` and names with a port that don't have one of the endings above. Email addresses and words such as `notes.txt` or `2.5` stay ordinary searches. The **Web** switch does not affect this row.
 
 ## Voice
 
@@ -69,7 +85,7 @@ Long-press the search bar on home to open the settings page. Tap **Back** to lea
 4. **Default tab**: the tab search opens on, picked from a row of options.
 5. **Keyboard**: **Show keyboard when opened by swiping** (on by default) focuses the search field when you swipe up or down to open search, as a tap does.
 6. **Gestures**: **Swipe down for assistant** (on by default) opens search on the **Assistant** tab when you swipe down on home; this card appears only when the assistant is available.
-7. **Recents**: The last 100 launches of each app are remembered for suggestions and ranking. Choose how fast old launches fade: a launch counts half as much after **3 days**, **7 days** (default) or **30 days**. **Clear recent apps** forgets all launches, so app order starts over A to Z.
+7. **Recents**: The last 100 launches of each app are remembered for suggestions and ranking. Choose how fast old launches fade: a launch counts half as much after **3 days**, **7 days** (default) or **30 days**. **Clear search memory** asks first, then forgets all launches and the apps remembered for your searches, so app order starts over A to Z.
 8. **Hot bar**: **Show add button & hint**, **Most used** and **Edit apps** for the home [hot bar](hot-bar).
 9. **Assistant**: only shown when the assistant is available. See [Use the on-device assistant](assistant).
 10. **Calendar**: only shown when the assistant is available. **Allow calendar access** asks for the permission, then each calendar is listed with a checkbox to pick which ones the assistant may read. See [Calendar](assistant-calendar).

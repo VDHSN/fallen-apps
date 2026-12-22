@@ -2,7 +2,7 @@
 
 Saffron Launcher ("the app", on-phone label "Saffron") is an Android launcher by Adam Veldhousen (package `com.vdhsn.saff.launcher`).
 
-Effective date: 2026-11-28
+Effective date: 2026-12-22
 
 ## Summary
 
@@ -10,7 +10,7 @@ The app does not collect, store off-device, sell or share any personal data. It 
 
 ## Data stays on your device
 
-Your drawers, labels, layout settings and preferences are stored locally on your device only. The app cannot send them anywhere because it does not declare the `INTERNET` permission. Uninstalling the app deletes all of its data.
+Your drawers, labels, layout settings, preferences, recent app launches and the apps you opened from your latest searches (with the search text) are stored locally on your device only. The app cannot send them anywhere because it does not declare the `INTERNET` permission. You can clear the launches and searches with **Clear search memory** in Search settings. Uninstalling the app deletes all of its data.
 
 ## Permissions
 
