@@ -129,7 +129,7 @@ sealed interface SearchResult {
     data class Assistant(val query: String) : SearchResult
 }
 
-private val nonWord = Regex("[^\\p{L}\\p{N}]+")
+val nonWord = Regex("[^\\p{L}\\p{N}]+")
 
 /** 0 exact, 1 prefix, 2 word start, 3 substring; null when [needle] is not in [text]. */
 private fun matchRank(text: String, needle: String): Int? = foldedRank(fold(text), needle)
@@ -162,6 +162,17 @@ fun rankedActions(actions: List<SearchAction>, query: String): List<Pair<Int, Se
     }.sortedWith(compareBy({ -it.second }, { it.third.sum() })).map { it.third.min() to it.first }
 }
 
+/** How well [app], one of [filterApps]'s matches, matches [needle]: exact, prefix, word start, words or initials, substring, then package name. */
+private fun appRank(app: AppEntry, needle: String): Int {
+    val rank = foldedRank(app.folded, needle)
+    return when {
+        rank != null && rank < 3 -> rank
+        app.wordsFit(needle) || app.initialsFit(needle) -> 3
+        rank != null -> 4
+        else -> 5
+    }
+}
+
 /** A match: lower [rank] is better; among equals the app with the higher decayed [usage], then the more recent launch, comes first. */
 private data class Hit(val rank: Int, val usage: Double, val launchedAt: Long, val result: SearchResult)
 
@@ -186,7 +197,7 @@ fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<Se
             (if (showApps) rest.map { SearchResult.App(it) } else emptyList())
     }
     // Apps that matched only by package name rank after every label match.
-    val appHits = if (!showApps) emptyList() else filterApps(apps, query).map { Hit(foldedRank(it.folded, needle) ?: 4, recents[it.id]?.let { times -> score(times, now, settings.halfLife) } ?: 0.0, recents[it.id]?.lastOrNull() ?: 0L, SearchResult.App(it)) }
+    val appHits = if (!showApps) emptyList() else filterApps(apps, query).map { Hit(appRank(it, needle), recents[it.id]?.let { times -> score(times, now, settings.halfLife) } ?: 0.0, recents[it.id]?.lastOrNull() ?: 0L, SearchResult.App(it)) }
     val actionHits = if (!showActions) emptyList() else rankedActions(actions, query).map { (rank, action) -> Hit(rank, 0.0, 0L, SearchResult.Action(action)) }
     val web = if (tab == SearchTab.All && webTemplate(settings) != null) listOf(SearchResult.Web(query.trim())) else emptyList()
     val assistant = if (tab == SearchTab.All && assistantAvailable) listOf(SearchResult.Assistant(query.trim())) else emptyList()

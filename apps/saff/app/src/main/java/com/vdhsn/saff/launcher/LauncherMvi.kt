@@ -583,10 +583,10 @@ fun fold(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD)
 
 private val commonSegments = setOf("com", "org", "net", "android", "google")
 
-/** Apps matching [query] ignoring case and accents: label matches first, then package-only matches on a segment prefix; each group keeps the input order. */
+/** Apps matching [query] ignoring case and accents: label matches (substring, words or initials) first, then package-only matches on a segment prefix; each group keeps the input order. */
 fun filterApps(apps: List<AppEntry>, query: String): List<AppEntry> {
     val needle = fold(query.trim())
-    val (byLabel, rest) = apps.partition { needle in it.folded }
+    val (byLabel, rest) = apps.partition { needle in it.folded || it.wordsFit(needle) || it.initialsFit(needle) }
     val byPackage = rest.filter { app ->
         app.id.component.packageName.lowercase().split('.').any { it !in commonSegments && it.startsWith(needle) }
     }
