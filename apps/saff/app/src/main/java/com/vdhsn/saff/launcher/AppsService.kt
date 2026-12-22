@@ -12,7 +12,20 @@ data class AppId(val component: ComponentName, val userSerial: Long)
 data class AppEntry(val id: AppId, val label: String, val system: Boolean = false) {
     /** [label] folded once, so search doesn't normalize every label on every keystroke; not part of equality. */
     val folded: String = fold(label)
+
+    /** The words of [label], folded, as written and split at camel case humps ("YouTube" is also "you", "tube"); not part of equality. */
+    private val spellings = listOf(label, label.replace(camelHump, " ")).map { fold(it).split(nonWord).filter(String::isNotEmpty) }
+
+    /** Every word of the folded [needle] starts a word of the label, in any order. */
+    fun wordsFit(needle: String) = needle.split(nonWord).filter { it.isNotEmpty() }.let { words ->
+        words.isNotEmpty() && spellings.any { spelling -> words.all { word -> spelling.any { it.startsWith(word) } } }
+    }
+
+    /** The folded [needle], two letters or more, starts the label's initials ("gm" for Google Maps). */
+    fun initialsFit(needle: String) = needle.length > 1 && spellings.any { spelling -> spelling.joinToString("") { it.take(1) }.startsWith(needle) }
 }
+
+private val camelHump = Regex("(?<=\\p{Ll})(?=\\p{Lu})")
 
 /** A package uninstalled for one profile. */
 data class RemovedPackage(val packageName: String, val userSerial: Long)
