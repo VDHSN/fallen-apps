@@ -2,15 +2,19 @@
 
 Saffron Launcher ("the app", on-phone label "Saffron") is an Android launcher by Adam Veldhousen (package `com.vdhsn.saff.launcher`).
 
-Effective date: 2026-12-22
+Effective date: 2026-12-23
 
 ## Summary
 
-The app does not collect, store off-device, sell or share any personal data. It has no internet permission, no analytics, no advertising and no tracking.
+The developer does not collect, receive, sell or share any personal data. It has no internet permission, no analytics, no advertising and no tracking.
 
-## Data stays on your device
+## Data storage
 
-Your drawers, labels, layout settings, preferences, recent app launches and the apps you opened from your latest searches (with the search text) are stored locally on your device only. The app cannot send them anywhere because it does not declare the `INTERNET` permission. You can clear the launches and searches with **Clear search memory** in Search settings. Uninstalling the app deletes all of its data.
+Your drawers, labels, layout settings, preferences, saved assistant chats and search memory (recent app launches, and the text of searches where you picked an app, with that app) are stored on your device. The app cannot send them anywhere itself because it does not declare the `INTERNET` permission. You can clear the launches and searches with **Clear search memory** in Search settings. Uninstalling the app deletes its data from the device.
+
+## Android backup
+
+If you have Android's own backup turned on (cloud backup, or transfer to a new device), Android may include the app's locally stored data, including search memory, in that backup or transfer. Android and your backup provider (for example Google) handle it under their own settings and policies. The developer has no access to it. A backup made earlier can still hold data you have since cleared or deleted by uninstalling, and may restore it.
 
 ## Permissions
 
@@ -21,7 +25,7 @@ The app declares only these permissions, used only when you grant them:
 - `READ_CALENDAR`: lets the on-device assistant read events from the calendars you pick, to answer calendar questions. Events are read on demand and are not stored or transmitted by the app.
 - `ACCESS_NOTIFICATION_POLICY`: to turn Do Not Disturb on or off from device actions you trigger.
 
-Package visibility queries (`<queries>`) let the app see which apps are installed so it can list and launch them, find the wallpaper picker, and find the system speech recognizer. This list is used on-device only and is never sent anywhere.
+Package visibility queries (`<queries>`) let the app see which apps are installed so it can list and launch them, find the wallpaper picker, and find the system speech recognizer. The app uses this list on your device only and does not send it anywhere.
 
 ## Web searches
 

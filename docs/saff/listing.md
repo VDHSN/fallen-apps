@@ -26,9 +26,9 @@ Make it yours
 - Quick device actions such as brightness and Do Not Disturb
 
 Private by design
-- No internet permission: the app cannot send anything off your device
+- No internet permission: the app cannot send anything itself
 - No analytics, no ads, no tracking
-- Your settings stay on the device and are deleted when you uninstall
+- Your settings are stored on the device (Android's own backup may include them)
 
 Permissions, all optional and used only when you grant them
 - Microphone: voice search through Android's speech recognizer

@@ -11,7 +11,7 @@ Saffron Launcher replaces your Android home screen with a short list of named dr
 
 ## An assistant on your device
 
-Chat with Gemini Nano AI running on your device through [Google's ML Kit agent API](https://developers.google.com/ml-kit/genai/agent/android). Your assistant prompts and model processing stay on your device; Saffron has no internet permission.
+Chat with Gemini Nano AI running on your device through [Google's ML Kit agent API](https://developers.google.com/ml-kit/genai/agent/android). The model processes your assistant prompts on your device; Saffron has no internet permission.
 
 Ask the assistant to find or open apps, search the launcher or web, organize apps into drawers, adjust drawer layouts, or change search settings. Web searches pass your query to your browser and chosen search engine.
 
@@ -19,7 +19,7 @@ Choose whether to approve every change, only deletions and renames, or none. The
 
 ## Private by design
 
-Saffron has no internet permission, analytics, ads or tracking. Settings stay on your device and are deleted when you uninstall. Web searches open in your browser.
+Saffron has no internet permission, analytics, ads or tracking. Data is stored on your device; [Android's own backup](privacy) may include it if you have it on. Web searches open in your browser.
 
 Voice search, brightness and Do Not Disturb use optional permissions that you can grant when needed. See the [privacy policy](privacy) for details.
 
