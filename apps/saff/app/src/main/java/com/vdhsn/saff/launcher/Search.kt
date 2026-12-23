@@ -254,13 +254,15 @@ fun search(query: String, tab: SearchTab, apps: List<AppEntry>, actions: List<Se
 }
 
 /**
- * Column layout order for [results]: any leading URL and web rows stay on top, then a first row of at most [cols] apps (on All only; with a blank query just the leading recent apps), then the actions, the other apps, the web row and the assistant row.
+ * Column layout order for [results]: any leading URL and web rows stay on top, then the next result if it is an action (it outranks every app), then a first row of at most [cols] apps (on All only; with a blank query just the leading recent apps), then the other actions, the other apps, the web row and the assistant row.
  * Apps and Actions tabs keep their order, so apps there all fall in the grid below.
  */
 fun columnsOrder(results: List<SearchResult>, tab: SearchTab, cols: Int, blank: Boolean): List<SearchResult> {
     val top = results.takeWhile { it is SearchResult.Url || it is SearchResult.Web }
     val rest = results.drop(top.size)
     val apps = rest.filterIsInstance<SearchResult.App>()
+    val actions = rest.filterIsInstance<SearchResult.Action>()
+    val best = if (rest.firstOrNull() is SearchResult.Action) 1 else 0
     val head = if (tab != SearchTab.All) 0 else if (blank) rest.takeWhile { it is SearchResult.App }.size.coerceAtMost(cols) else cols
-    return top + apps.take(head) + rest.filterIsInstance<SearchResult.Action>() + apps.drop(head) + rest.filterIsInstance<SearchResult.Web>() + rest.filterIsInstance<SearchResult.Assistant>()
+    return top + actions.take(best) + apps.take(head) + actions.drop(best) + apps.drop(head) + rest.filterIsInstance<SearchResult.Web>() + rest.filterIsInstance<SearchResult.Assistant>()
 }

@@ -81,7 +81,7 @@ Long-press the search bar on home to open the settings page. Tap **Back** to lea
 
 1. **Web search engine**: **Google**, **DuckDuckGo**, **Bing**, **Brave**, **Perplexity** or **Custom**. Custom takes a URL with `%s` where the query goes.
 2. **Result types**: switch **Apps**, **Actions** and **Web** on or off.
-3. **App layout**: **Rows** or **Columns** for app results.
+3. **App layout**: **Rows** or **Columns** for app results. With **Columns**, a row of apps shows above the actions on **All**, unless an action matches better than every app. That action then comes first.
 4. **Default tab**: the tab search opens on, picked from a row of options.
 5. **Keyboard**: **Show keyboard when opened by swiping** (on by default) focuses the search field when you swipe up or down to open search, as a tap does.
 6. **Gestures**: **Swipe down for assistant** (on by default) opens search on the **Assistant** tab when you swipe down on home; this card appears only when the assistant is available.

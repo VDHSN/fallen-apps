@@ -31,7 +31,7 @@ One search, always one tap away on the home screen, for apps, quick device actio
 - **Before typing,** it shows up to 4 **recent apps** and 4 **suggested actions**, each limited by the current tab.
 - **While typing,** results update on every keystroke.
   - **Ranking** is a setting:
-    - **Mixed by relevance** (the default) is one list ranked by match quality and then usage. Match quality runs from exact, to prefix, to word start, to words or initials, to substring. The app last opened from the same query comes first.
+    - **Mixed by relevance** (the default) is one list ranked by match quality and then usage. Match quality runs from exact, to prefix, to word start, to words or initials, to substring. The app last opened from the same query comes first. In the columns layout, a row of apps shows above the actions, except that an action that outranks every app comes before it.
     - **Grouped by type** shows apps, then actions, then the web row.
   - **Apps** use the existing matcher, which ignores accents, matches labels (also by partial words in any order and by initials) and matches the start of package-name segments.
   - **Actions** match on their name and keywords. For example "torch", "light" and "flash" all find Flashlight.
