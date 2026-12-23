@@ -96,6 +96,6 @@ Below the backend options, **Run assistant eval** (shown when the assistant is a
 
 ## Privacy
 
-Your prompts and the model's processing stay on your device. Saffron has no internet permission. Web searches hand your query to your browser and search engine. See the [privacy policy](../privacy).
+The model processes your prompts on your device. Saved chats are stored there, and Android's own backup may include them. Saffron has no internet permission. Web searches hand your query to your browser and search engine. See the [privacy policy](../privacy).
 
 [All How Tos](./)
